@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Ca$hflow</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root{
+  --gold:#c9a84c; --gold-light:#f5d76e; --gold-dark:#8a6010;
+  --green-dark:#0d2e17; --green:#1e5c30; --green-mid:#2d7a45;
+  --green-light:#52b788; --green-pale:#d8f3dc;
+  --cream:#fdf6e3; --cream-dark:#f0dfa8;
+  --earn-top:#1b7c2f;   --earn-bg:#e3f7e8;
+  --pay-top:#b71c1c;    --pay-bg:#fdecea;
+  --choice-top:#c84b00; --choice-bg:#fff5e0;
+  --event-top:#4527a0;  --event-bg:#ede7f6; --event-text:#311b92;
+  --corner-go-bg:#fff9c4;    --corner-go-top:#e65100;
+  --corner-jail-bg:#ffe0b2;  --corner-jail-top:#bf360c;
+  --corner-car-bg:#fce4ec;   --corner-car-top:#880e4f;
+  --shadow-deep:0 8px 32px rgba(0,0,0,.7);
+  --shadow-med:0 4px 16px rgba(0,0,0,.5);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Nunito',sans-serif;
+  height:100vh;
+  overflow:hidden;
+  padding:4px 8px 4px;
+  position:relative;
+  background-color:#f5a623;
+  display:flex;
+  flex-direction:column;
+}
+
+/* ── LAYER 1: tiled dollar bill pattern via fixed div (see HTML) ── */
+body::before{content:none;}
+body::after{content:none;}
+
+/* ── LAYER 2: animated floating dollar symbols ── */
+.bg-money{
+  position:fixed;top:10vh;left:0;right:0;bottom:0;z-index:0;pointer-events:none;overflow:hidden;
+}
+.bg-sym{
+  position:absolute;
+  font-family:'Fredoka One',cursive;
+  font-size:var(--sz,48px);
+  color:rgba(30,80,30,.25);
+  animation:bgFloat var(--dur,18s) var(--delay,0s) linear infinite;
+  user-select:none;
+}
+@keyframes bgFloat{
+  0%  { transform:translateY(110vh) rotate(var(--rot0,0deg)); opacity:0; }
+  5%  { opacity:1; }
+  95% { opacity:.8; }
+  100%{ transform:translateY(-15vh)  rotate(var(--rot1,20deg)); opacity:0; }
+}
+
+/* ── GLOBAL z-index lift ── */
+.page-title,.board-wrap,.legend,.bottom-panel{position:relative;z-index:1;}
+
+/* ══════════════════════
+   PAGE TITLE
+══════════════════════ */
+.page-title{text-align:center;margin-bottom:3px;flex-shrink:0;position:relative;z-index:10;}
+.page-title h1{
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(1rem,2vw,1.6rem);
+  background:linear-gradient(135deg,#fff0a0 0%,#f5d76e 30%,#c9a84c 50%,#f5d76e 70%,#fff0a0 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:
+    drop-shadow(0 2px 0 rgba(0,0,0,.9))
+    drop-shadow(0 0 16px rgba(255,220,60,.55))
+    drop-shadow(0 0 40px rgba(201,168,76,.35));
+  letter-spacing:4px;line-height:1;
+  padding:4px 24px;
+  background-color:rgba(0,0,0,.6);
+  border-radius:30px;
+  display:inline-block;
+}
+.sub{
+  color:var(--green-light);font-size:.65rem;font-weight:800;
+  margin-top:2px;letter-spacing:1px;
+  text-shadow:0 2px 6px rgba(0,0,0,.8);
+}
+
+/* ══════════════════════
+   FLOATING EMOJIS (around board)
+══════════════════════ */
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-9px) rotate(3deg);}}
+.deco-float{
+  position:absolute;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.6));
+  animation:bob 3s ease-in-out infinite;
+  z-index:4;pointer-events:none;line-height:1;
+}
+
+/* ══════════════════════
+   BOARD WRAP & FRAME
+══════════════════════ */
+.board-wrap{
+  position:relative;
+  max-width:1400px;
+  width:100%;
+  margin:0 auto;
+  padding:6px 20px 18px;
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+}
+
+.board-frame{
+  /* Thick illustrated gold frame mimicking reference */
+  background:linear-gradient(145deg,#d4a017 0%,#8a6010 25%,#c9a84c 50%,#8a6010 75%,#d4a017 100%);
+  border-radius:16px;
+  padding:6px;
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  box-shadow:
+    0 0 0 2px #5a3c00,
+    0 12px 50px rgba(0,0,0,.75),
+    inset 0 2px 0 rgba(255,240,100,.4),
+    inset 0 -2px 0 rgba(0,0,0,.3);
+  position:relative;
+}
+/* inner ring */
+.board-frame::before{
+  content:'';position:absolute;inset:5px;
+  border-radius:17px;
+  border:2px solid rgba(255,230,80,.3);
+  pointer-events:none;z-index:0;
+}
+/* corner rosette ornaments */
+.board-frame::after{
+  content:'✦ COLLEGE CA$HFLOW ✦';
+  position:absolute;bottom:2px;left:50%;transform:translateX(-50%) translateY(100%);
+  font-family:'Fredoka One',cursive;font-size:11px;letter-spacing:3px;
+  color:rgba(255,220,60,1);white-space:nowrap;pointer-events:none;
+  text-shadow:0 1px 4px rgba(0,0,0,.8),0 0 12px rgba(201,168,76,.6);
+  z-index:5;
+}
+
+/* ══════════════════════
+   BOARD GRID
+══════════════════════ */
+.board{
+  display:grid;
+  grid-template-columns:100px repeat(8,1fr) 100px;
+  grid-template-rows:100px repeat(4,minmax(0,1fr)) 100px;
+  gap:3px;
+  background:#5a3c00;
+  border:3px solid #7a5200;
+  border-radius:13px;
+  width:100%;
+  flex:1;
+  min-height:0;
+  position:relative;z-index:1;
+}
+
+/* ══════════════════════
+   SPACE BASE
+══════════════════════ */
+.space{
+  display:flex;flex-direction:column;align-items:center;
+  cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .15s,box-shadow .15s,filter .15s;
+  border-radius:5px;
+}
+.space:hover{
+  transform:scale(1.06);z-index:10;
+  box-shadow:0 6px 20px rgba(0,0,0,.55);
+  filter:brightness(1.08);
+}
+
+/* coloured header bar */
+.sp-top{
+  width:100%;display:flex;align-items:center;justify-content:center;
+  padding:2px 4px 2px 16px;flex-shrink:0;min-height:26px;
+}
+.sp-num{
+  position:absolute;top:3px;left:3px;
+  font-size:7px;font-weight:900;line-height:1;
+  background:rgba(255,255,255,.9);border-radius:3px;
+  padding:1px 2px;color:#222;z-index:2;
+  box-shadow:0 1px 3px rgba(0,0,0,.3);
+}
+.sp-name{
+  font-size:8.5px;font-weight:900;text-align:center;line-height:1.15;
+  color:#fff;letter-spacing:.1px;
+  text-shadow:0 1px 3px rgba(0,0,0,.7);
+  overflow-wrap:normal;word-break:normal;white-space:normal;
+  hyphens:none;
+}
+.sp-body{
+  flex:1;width:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-end;padding:3px 4px 4px;
+}
+.sp-emoji{
+  font-size:16px;line-height:1;margin:1px 0 2px;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.25));
+}
+.sp-desc{
+  font-size:7.5px;font-weight:800;text-align:center;line-height:1.25;
+  color:#222;padding:0 2px;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
+}
+/* tokens on regular spaces — centred just below the header bar */
+.stoks{
+  position:absolute;
+  top:27px;
+  left:0;right:0;
+  display:flex;justify-content:center;flex-wrap:wrap;gap:2px;
+  z-index:3;pointer-events:none;
+}
+/* tokens on corner spaces — bottom-right, never covers main text */
+.stoks.corner-toks{
+  top:auto;bottom:4px;right:4px;left:auto;
+  flex-direction:column;gap:2px;
+}
+.sdot{
+  width:18px;height:18px;border-radius:50%;
+  border:2.5px solid rgba(255,255,255,.95);
+  font-size:8.5px;font-weight:900;color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 7px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.25);
+  text-shadow:0 1px 2px rgba(0,0,0,.7);
+}
+
+/* ── type-specific colours — richer than before ── */
+.earn   .sp-top{background:linear-gradient(135deg,#2e7d32,#1b5e20);}
+.earn   .sp-body{background:linear-gradient(160deg,#f0fbf2,#d9f0dd);}
+.pay    .sp-top{background:linear-gradient(135deg,#c62828,#7f0000);}
+.pay    .sp-body{background:linear-gradient(160deg,#fff5f5,#fde8e8);}
+.choice .sp-top{background:linear-gradient(135deg,#e65100,#bf360c);}
+.space.choice .sp-body{background:linear-gradient(160deg,#fffdf0,#fff0cc);}
+.event  .sp-top{background:linear-gradient(135deg,#4527a0,#1a0072);}
+.event  .sp-body{background:linear-gradient(160deg,#f3eeff,#e4d8ff);}
+.event  .sp-name{font-size:11px;letter-spacing:.3px;}
+
+/* ══════════════════════
+   CORNER SPACES
+══════════════════════ */
+.space.corner{border-radius:5px;}
+.space.corner .sp-body{
+  flex:1;width:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;
+}
+.corner-big-emoji{font-size:26px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35));}
+.corner-title{
+  font-family:'Fredoka One',cursive;font-size:9px;
+  text-align:center;letter-spacing:.5px;line-height:1.2;
+}
+.corner-sub{font-size:6.5px;font-weight:700;text-align:center;color:#555;line-height:1.3;padding:0 4px;}
+
+.space.corner.go .sp-top{background:linear-gradient(135deg,#f57c00,#e65100);}
+.space.corner.go .sp-body{background:linear-gradient(160deg,#fffde7,#fff9c4);}
+.space.corner.go .corner-title{color:#c84b00;}
+.space.corner.jail .sp-top{background:linear-gradient(135deg,#d84315,#bf360c);}
+.space.corner.jail .sp-body{background:linear-gradient(160deg,#fff3e0,#ffe0b2);}
+.space.corner.jail .corner-title{color:#bf360c;}
+.space.corner.car .sp-top{background:linear-gradient(135deg,#ad1457,#880e4f);}
+.space.corner.car .sp-body{background:linear-gradient(160deg,#fce4ec,#f8bbd0);}
+.space.corner.car .corner-title{color:#880e4f;}
+
+.right-col .sp-top{writing-mode:initial;width:100%;height:26px;}
+
+/* ══════════════════════
+   CENTER PANEL
+══════════════════════ */
+.center{
+  grid-column:2/10;grid-row:2/6;
+  background:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22320%22%3E%0A%20%20%3Crect%20width%3D%22320%22%20height%3D%22320%22%20fill%3D%22%234caf7a%22/%3E%0A%0A%20%20%3C%21--%20reusable%20bill%20shape%20macro%20%E2%80%94%20drawn%20inline%20at%20each%20position%20--%3E%0A%20%20%3C%21--%20Bills%20are%20dark%20green%20%28%231e6b3c%29%20on%20mid-green%20%28%234caf7a%29%20bg%20--%3E%0A%0A%20%20%3C%21--%20Bill%201%20%20translate%2850%2C40%29%20%20rotate%28-30%29%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%2850%2C40%29%20rotate%28-30%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%22-58%22%20y%3D%22-36%22%20width%3D%22116%22%20height%3D%2272%22%20rx%3D%226%22%20fill%3D%22%232d8c52%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22-50%22%20y%3D%22-28%22%20width%3D%22100%22%20height%3D%2256%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2220%22%20fill%3D%22%231e7040%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%220%22%20y%3D%227%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%234ccd88%22%3E%24%3C/text%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-44%22%20cy%3D%22-22%22%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20%20cy%3D%22-22%22%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-44%22%20cy%3D%2222%22%20%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20%20cy%3D%2222%22%20%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%3C/g%3E%0A%0A%20%20%3C%21--%20Bill%202%20%20translate%28200%2C30%29%20%20rotate%2815%29%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%28200%2C30%29%20rotate%2815%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%22-58%22%20y%3D%22-36%22%20width%3D%22116%22%20height%3D%2272%22%20rx%3D%226%22%20fill%3D%22%232d8c52%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22-50%22%20y%3D%22-28%22%20width%3D%22100%22%20height%3D%2256%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2220%22%20fill%3D%22%231e7040%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%220%22%20y%3D%227%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%234ccd88%22%3E%24%3C/text%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-44%22%20cy%3D%22-22%22%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20%20cy%3D%22-22%22%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-44%22%20cy%3D%2222%22%20%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20%20cy%3D%2222%22%20%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%3C/g%3E%0A%0A%20%20%3C%21--%20Bill%203%20%20translate%28130%2C110%29%20rotate%28-18%29%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%28130%2C110%29%20rotate%28-18%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%22-58%22%20y%3D%22-36%22%20width%3D%22116%22%20height%3D%2272%22%20rx%3D%226%22%20fill%3D%22%232d8c52%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22-50%22%20y%3D%22-28%22%20width%3D%22100%22%20height%3D%2256%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2220%22%20fill%3D%22%231e7040%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%220%22%20y%3D%227%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%234ccd88%22%3E%24%3C/text%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-44%22%20cy%3D%22-22%22%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20%20cy%3D%22-22%22%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-44%22%20cy%3D%2222%22%20%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20%20cy%3D%2222%22%20%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%3C/g%3E%0A%0A%20%20%3C%21--%20Bill%204%20%20translate%28290%2C120%29%20rotate%28-35%29%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%28290%2C120%29%20rotate%28-35%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%22-58%22%20y%3D%22-36%22%20width%3D%22116%22%20height%3D%2272%22%20rx%3D%226%22%20fill%3D%22%232d8c52%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22-50%22%20y%3D%22-28%22%20width%3D%22100%22%20height%3D%2256%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2220%22%20fill%3D%22%231e7040%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%220%22%20y%3D%227%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%234ccd88%22%3E%24%3C/text%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-44%22%20cy%3D%22-22%22%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20%20cy%3D%22-22%22%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-44%22%20cy%3D%2222%22%20%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20%20cy%3D%2222%22%20%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%3C/g%3E%0A%0A%20%20%3C%21--%20Bill%205%20%20translate%2830%2C180%29%20%20rotate%2820%29%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%2830%2C180%29%20rotate%2820%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%22-58%22%20y%3D%22-36%22%20width%3D%22116%22%20height%3D%2272%22%20rx%3D%226%22%20fill%3D%22%232d8c52%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22-50%22%20y%3D%22-28%22%20width%3D%22100%22%20height%3D%2256%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2220%22%20fill%3D%22%231e7040%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%220%22%20y%3D%227%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%234ccd88%22%3E%24%3C/text%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-44%22%20cy%3D%22-22%22%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20%20cy%3D%22-22%22%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-44%22%20cy%3D%2222%22%20%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20%20cy%3D%2222%22%20%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%3C/g%3E%0A%0A%20%20%3C%21--%20Bill%206%20%20translate%28200%2C210%29%20rotate%28-10%29%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%28200%2C210%29%20rotate%28-10%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%22-58%22%20y%3D%22-36%22%20width%3D%22116%22%20height%3D%2272%22%20rx%3D%226%22%20fill%3D%22%232d8c52%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22-50%22%20y%3D%22-28%22%20width%3D%22100%22%20height%3D%2256%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2220%22%20fill%3D%22%231e7040%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%220%22%20y%3D%227%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%234ccd88%22%3E%24%3C/text%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-44%22%20cy%3D%22-22%22%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20%20cy%3D%22-22%22%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-44%22%20cy%3D%2222%22%20%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20%20cy%3D%2222%22%20%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%3C/g%3E%0A%0A%20%20%3C%21--%20Bill%207%20%20translate%28100%2C280%29%20%20rotate%28-25%29%20%E2%80%94%20bleeds%20bottom%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%28100%2C280%29%20rotate%28-25%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%22-58%22%20y%3D%22-36%22%20width%3D%22116%22%20height%3D%2272%22%20rx%3D%226%22%20fill%3D%22%232d8c52%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22-50%22%20y%3D%22-28%22%20width%3D%22100%22%20height%3D%2256%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2220%22%20fill%3D%22%231e7040%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%220%22%20y%3D%227%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%234ccd88%22%3E%24%3C/text%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-44%22%20cy%3D%22-22%22%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20%20cy%3D%22-22%22%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-44%22%20cy%3D%2222%22%20%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20%20cy%3D%2222%22%20%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%3C/g%3E%0A%0A%20%20%3C%21--%20Bill%208%20%20translate%28285%2C280%29%20rotate%2812%29%20%E2%80%94%20bleeds%20corner%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%28285%2C280%29%20rotate%2812%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%22-58%22%20y%3D%22-36%22%20width%3D%22116%22%20height%3D%2272%22%20rx%3D%226%22%20fill%3D%22%232d8c52%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22-50%22%20y%3D%22-28%22%20width%3D%22100%22%20height%3D%2256%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2220%22%20fill%3D%22%231e7040%22%20stroke%3D%22%231a5c38%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%220%22%20y%3D%227%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%234ccd88%22%3E%24%3C/text%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-44%22%20cy%3D%22-22%22%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20%20cy%3D%22-22%22%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-44%22%20cy%3D%2222%22%20%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2244%22%20%20cy%3D%2222%22%20%20r%3D%223.5%22%20fill%3D%22%231a5c38%22/%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E') repeat;
+  background-size:320px 320px;
+  border-radius:9px;
+  border:2.5px solid var(--gold);
+  box-shadow:inset 0 0 40px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,220,60,.15);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;
+  gap:0;padding:4px 7px;position:relative;overflow:hidden;
+  height:100%;
+}
+/* dark overlay so UI controls stay readable on top of the pattern */
+.center::before{
+  content:'';position:absolute;inset:0;border-radius:7px;
+  background:rgba(10,35,18,.72);
+  pointer-events:none;z-index:0;
+}
+/* ::before now used as dark overlay — see .center rule above */
+
+.ctitle{
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(.95rem,2.4vw,1.65rem);
+  background:linear-gradient(135deg,#ffe566 0%,#c9a84c 50%,#ffe566 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  letter-spacing:2.5px;
+  filter:drop-shadow(1px 3px 0 rgba(0,0,0,.7));
+  z-index:1;text-align:center;line-height:1.1;
+}
+.csub{
+  font-size:.62rem;color:var(--green-light);font-weight:800;
+  z-index:1;letter-spacing:1px;text-shadow:0 1px 3px rgba(0,0,0,.5);
+}
+
+/* ══════════════════════════════════════
+   CENTER PANEL — all sections use flex:1
+   so height distributes evenly
+══════════════════════════════════════ */
+
+/* ── ROW 1: Net worth formula (3-col) ── */
+.nw-outer{
+  display:flex;align-items:stretch;gap:6px;
+  width:100%;z-index:1;flex:1;min-height:0;
+}
+.pts-guide{
+  flex:1;
+  background:rgba(0,0,0,.35);
+  border:1px solid rgba(201,168,76,.3);border-radius:10px;
+  padding:4px 10px;text-align:center;
+  display:flex;flex-direction:column;justify-content:space-evenly;
+  align-self:stretch;min-height:0;
+}
+.pts-title{
+  font-family:'Fredoka One',cursive;font-size:12px;
+  letter-spacing:.3px;margin-bottom:2px;white-space:nowrap;
+}
+.pts-subtitle{
+  font-size:8.5px;font-weight:700;color:rgba(255,255,255,.5);
+  margin-bottom:3px;line-height:1.3;
+  border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:3px;
+}
+.pts-row{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:6px;padding:2px 4px;
+  border-bottom:1px solid rgba(255,255,255,.07);flex:1;
+}
+.pts-row:last-child{border-bottom:none;}
+.pts-die{font-size:11px;font-weight:800;color:rgba(255,255,255,.7);white-space:nowrap;}
+.pts-val{font-size:13px;font-weight:900;}
+.pts-comfort .pts-title{color:#ffb347;}
+.pts-comfort .pts-val{color:#ffb347;}
+.pts-career  .pts-title{color:#c77dff;}
+.pts-career  .pts-val{color:#c77dff;}
+
+.nw-reminder{
+  flex:2;min-width:0;min-height:0;
+  background:rgba(0,0,0,.32);
+  border:1.5px solid rgba(201,168,76,.5);border-radius:14px;
+  padding:4px 8px;z-index:1;text-align:center;
+  display:flex;flex-direction:column;justify-content:space-evenly;align-self:stretch;
+  box-shadow:0 3px 12px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,220,60,.1);
+  position:relative;overflow:hidden;
+}
+.nw-reminder::before{
+  content:'';position:absolute;top:0;left:10%;right:10%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,220,60,.5),transparent);
+}
+.nw-title{
+  font-family:'Fredoka One',cursive;font-size:13px;letter-spacing:1.5px;
+  color:rgba(255,220,60,.88);text-transform:uppercase;
+}
+.nw-row{display:flex;align-items:center;gap:3px;justify-content:space-between;flex-wrap:nowrap;width:100%;}
+.nw-item{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:rgba(255,255,255,.08);border-radius:6px;padding:4px 6px;
+  border:1px solid rgba(255,255,255,.12);flex:1;
+}
+.nw-icon{font-size:16px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5));}
+.nw-label{font-size:7.5px;font-weight:800;color:rgba(255,255,255,.65);letter-spacing:.2px;}
+.nw-op{font-size:16px;font-weight:900;color:var(--gold-light);align-self:center;text-shadow:0 0 8px rgba(245,215,110,.4);}
+.nw-formula{
+  font-size:9.5px;color:rgba(255,220,60,.9);font-weight:800;
+  border-top:1px solid rgba(201,168,76,.22);padding-top:3px;margin-top:2px;
+  letter-spacing:.3px;
+}
+
+/* ── ROW 2: Team selector ── */
+.team-tabs{display:flex;gap:6px;justify-content:center;z-index:1;width:100%;flex:0 0 auto;padding:1px 0;}
+.tbtn{
+  padding:5px 8px;border-radius:12px;border:2px solid transparent;flex:1;
+  font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;cursor:pointer;text-align:center;
+  color:#fff;transition:all .15s;
+  box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.15);
+}
+.tbtn:hover{filter:brightness(1.2);}
+.tbtn.active{border-color:var(--gold-light);transform:scale(1.06);box-shadow:0 4px 14px rgba(0,0,0,.5),0 0 10px rgba(245,215,110,.3);}
+
+/* ── ROW 3: Stats boxes ── */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;z-index:1;width:100%;flex:0 0 auto;}
+.sbox{
+  background:rgba(0,0,0,.5);
+  border:1.5px solid rgba(201,168,76,.38);border-radius:7px;padding:3px 4px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:nowrap;
+}
+.slabel{font-size:9px;color:rgba(255,255,255,.65);font-weight:700;letter-spacing:.1px;white-space:nowrap;}
+.sval{font-size:11px;font-weight:800;color:var(--gold-light);}
+.sval.red{color:#ff6b6b;}
+.sval.purple{color:#c77dff;}
+.sval.orange{color:#ffb347;}
+
+/* ── ROW 4: Dice + Legend side-by-side ── */
+.dice-legend-row{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  width:100%;z-index:1;flex:1;min-height:0;
+}
+.dice-section{
+  z-index:2;width:100%;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:space-evenly;gap:2px;flex:0 0 auto;
+}
+.dice-label{
+  font-size:.8rem;color:var(--gold-light);font-weight:800;
+  letter-spacing:.5px;text-shadow:0 1px 3px rgba(0,0,0,.6);
+}
+.dice-row{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;justify-content:space-between;width:100%;}
+.die-input-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;}
+.die-label{font-size:9px;color:rgba(255,255,255,.85);font-weight:800;letter-spacing:.2px;text-align:center;width:100%;}
+.die-card{
+  background:linear-gradient(145deg,#fff,#f5f5f5);
+  border:3px solid var(--gold);border-radius:13px;padding:4px;
+  box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.8);
+  width:100%;
+}
+.die-input{
+  width:100%;height:40px;
+  background:linear-gradient(145deg,#fffde7,#fff9c4);
+  border:none;border-radius:8px;text-align:center;font-size:21px;font-weight:800;
+  color:#1a3d1a;font-family:'Fredoka One',cursive;
+  -moz-appearance:textfield;outline:none;display:block;
+}
+.die-input::-webkit-inner-spin-button,.die-input::-webkit-outer-spin-button{-webkit-appearance:none;}
+.die-input:focus{background:linear-gradient(145deg,#ffe566,#ffd700);color:#1a3d1a;}
+.total-display{
+  width:100%;height:48px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;font-weight:800;color:var(--gold-light);
+  background:rgba(0,0,0,.6);
+  border:3px solid var(--gold);border-radius:13px;
+  box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,220,60,.15);
+  font-family:'Fredoka One',cursive;
+}
+.move-btn{
+  height:48px;padding:0 12px;width:100%;
+  background:linear-gradient(145deg,var(--gold-light),var(--gold),#b8880a);
+  color:#0d2e17;border:none;border-radius:13px;
+  font-family:'Fredoka One',cursive;font-size:16px;cursor:pointer;
+  letter-spacing:.4px;
+  box-shadow:0 4px 12px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.3) inset;
+  transition:all .15s;
+  display:flex;align-items:center;justify-content:center;
+}
+.move-btn:hover{background:linear-gradient(145deg,#ffe566,var(--gold-light),var(--gold));transform:translateY(-2px);box-shadow:0 7px 18px rgba(0,0,0,.5),0 0 10px rgba(245,215,110,.3);}
+.move-btn:disabled{background:#444;color:#777;cursor:not-allowed;transform:none;box-shadow:none;}
+.tmsg{
+  font-size:10px;color:var(--green-light);font-weight:700;
+  text-align:center;width:100%;z-index:2;line-height:1.3;
+  text-shadow:0 1px 3px rgba(0,0,0,.5);flex:0 0 auto;
+}
+
+/* ── Legend panel (right of dice) ── */
+.center-legend{
+  flex:0 0 auto;width:100%;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;
+  z-index:1;
+  background:rgba(0,0,0,.4);border:1.5px solid rgba(201,168,76,.45);
+  border-radius:8px;padding:4px 10px;
+}
+.cleg-title{
+  font-family:'Fredoka One',cursive;font-size:11px;
+  color:rgba(255,220,60,.8);letter-spacing:.5px;
+  white-space:nowrap;
+  border-right:1px solid rgba(255,255,255,.15);padding-right:8px;margin-right:2px;
+}
+.cleg{
+  display:flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:800;color:rgba(255,255,255,.92);
+  text-shadow:0 1px 2px rgba(0,0,0,.5);white-space:nowrap;
+}
+.cldot{width:11px;height:11px;border-radius:3px;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.5);}
+
+/* legend now lives inside center panel — see .center-legend */
+
+/* ══════════════════════
+   BOTTOM PANEL
+══════════════════════ */
+.bottom-wrap{
+  flex-shrink:0;
+  width:100%;
+  max-width:1400px;
+  margin:3px auto 0;
+}
+.panel-decos{
+  display:flex;justify-content:space-around;align-items:center;
+  padding:2px 8px;
+  pointer-events:none;user-select:none;
+}
+.pdeco{
+  font-size:1rem;
+  opacity:.75;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));
+  animation:bob 3s ease-in-out infinite;
+}
+.pdeco:nth-child(2n){animation-delay:.4s;}
+.pdeco:nth-child(3n){animation-delay:.8s;}
+.pdeco:nth-child(4n){animation-delay:1.2s;}
+.bottom-panel{
+  width:100%;
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  position:relative;z-index:1;
+  height:18vh;
+  min-height:110px;
+}
+.panel-card{
+  background:linear-gradient(160deg,rgba(15,50,25,.9),rgba(10,35,18,.95));
+  border:2px solid var(--gold);border-radius:12px;overflow:hidden;
+  box-shadow:0 4px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,220,60,.08);
+  display:flex;flex-direction:column;height:100%;
+}
+.panel-head{
+  background:linear-gradient(90deg,#7a5200,var(--gold),#c9a84c,var(--gold),#7a5200);
+  color:#0d2e17;font-family:'Fredoka One',cursive;
+  font-size:.7rem;padding:3px 10px;letter-spacing:.5px;flex-shrink:0;
+  text-shadow:0 1px 0 rgba(255,255,255,.2);
+}
+.panel-body{padding:4px 8px;display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;}
+.sb-table{width:100%;border-collapse:collapse;font-size:10px;flex:1;}
+.sb-table th{
+  color:var(--gold-light);font-weight:800;padding:2px 5px;text-align:left;
+  border-bottom:1px solid rgba(201,168,76,.35);font-size:9px;
+}
+.sb-table td{
+  padding:2px 5px;border-bottom:.5px solid rgba(255,255,255,.07);
+  font-weight:700;color:rgba(255,255,255,.9);font-size:10px;
+}
+.sb-table tr:last-child td{border-bottom:none;}
+.sb-table tr:hover td{background:rgba(255,255,255,.05);}
+
+.calc-btn{
+  background:linear-gradient(135deg,rgba(201,168,76,.18),rgba(201,168,76,.1));
+  border:1.5px solid rgba(201,168,76,.6);color:var(--gold-light);
+  border-radius:20px;padding:4px 12px;
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:9.5px;
+  cursor:pointer;transition:all .15s;margin:2px;
+  box-shadow:0 1px 4px rgba(0,0,0,.3);
+}
+.calc-btn:hover{
+  background:linear-gradient(135deg,rgba(201,168,76,.35),rgba(201,168,76,.2));
+  transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,.35);
+}
+/* ── ACTION PANEL ── */
+.action-panel-body{
+  display:flex;flex-direction:column;gap:4px;justify-content:space-evenly;
+  flex:1;min-height:0;
+}
+.action-btn{
+  width:100%;display:flex;align-items:center;gap:10px;
+  border:none;border-radius:10px;padding:5px 14px;
+  cursor:pointer;transition:all .18s;text-align:left;
+  box-shadow:0 3px 10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.1);
+  flex:1;
+}
+.action-btn:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.5);}
+.action-icon{font-size:1.4rem;line-height:1;flex-shrink:0;}
+.action-label{
+  font-family:'Fredoka One',cursive;font-size:1rem;
+  letter-spacing:.3px;display:block;line-height:1;
+}
+.action-sub{
+  font-size:9px;font-weight:700;opacity:.75;display:block;margin-top:1px;
+}
+.action-gold{
+  background:linear-gradient(135deg,rgba(201,168,76,.35),rgba(140,100,10,.4));
+  border:1.5px solid rgba(201,168,76,.6);color:var(--gold-light);
+}
+.action-gold:hover{background:linear-gradient(135deg,rgba(201,168,76,.5),rgba(160,120,20,.5));}
+.action-blue{
+  background:linear-gradient(135deg,rgba(30,100,180,.35),rgba(10,60,130,.4));
+  border:1.5px solid rgba(80,140,220,.5);color:#90caf9;
+}
+.action-blue:hover{background:linear-gradient(135deg,rgba(30,100,180,.5),rgba(10,60,130,.55));}
+.action-red{
+  background:linear-gradient(135deg,rgba(180,30,30,.35),rgba(120,10,10,.4));
+  border:1.5px solid rgba(220,80,80,.45);color:#ff8a80;
+}
+.action-red:hover{background:linear-gradient(135deg,rgba(180,30,30,.5),rgba(130,10,10,.55));}
+
+/* How-to-play helpers */
+.htp-section{
+  color:var(--gold-light);font-family:'Fredoka One',cursive;
+  font-size:9.5px;letter-spacing:.5px;margin-bottom:3px;
+}
+.htp-divider{
+  border-top:1px solid rgba(201,168,76,.22);margin:4px 0;
+}
+/* Force both panel cards to the same height */
+.bottom-panel{align-items:stretch;}
+.panel-card{display:flex;flex-direction:column;}
+.panel-body{flex:1;}
+
+/* ══════════════════════
+   OVERLAYS & MODALS
+══════════════════════ */
+.overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.72);
+  align-items:center;justify-content:center;
+  z-index:300;padding:12px;
+  backdrop-filter:blur(5px);
+}
+.overlay.show{display:flex;}
+.modal{
+  background:linear-gradient(160deg,#fff,#faf6ed);
+  border-radius:18px;padding:24px 28px;max-width:420px;width:100%;
+  border:3px solid var(--gold);
+  box-shadow:0 16px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,220,60,.2);
+}
+.modal.dark{
+  background:linear-gradient(160deg,#0f3d20,#0a2512);
+  color:#fff;border-color:var(--gold);
+}
+.mbadge{
+  display:inline-block;font-size:10px;font-weight:800;
+  padding:3px 12px;border-radius:10px;margin-bottom:7px;
+}
+.mtitle{
+  font-family:'Fredoka One',cursive;font-size:1.35rem;margin-bottom:7px;
+}
+.mnum{font-size:10px;color:#aaa;font-weight:700;margin-bottom:3px;}
+.mbody{font-size:13px;line-height:1.65;margin-bottom:16px;white-space:pre-line;}
+.modal.dark .mtitle{color:var(--gold-light);}
+.modal.dark .mbody{color:rgba(255,255,255,.82);}
+.mbtns{display:flex;gap:8px;flex-wrap:wrap;}
+.mbtn{
+  border:none;border-radius:10px;padding:9px 20px;
+  font-family:'Fredoka One',cursive;font-size:13px;cursor:pointer;
+  color:#fff;transition:all .15s;
+  box-shadow:0 3px 8px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.15);
+}
+.mbtn:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 5px 12px rgba(0,0,0,.35);}
+.mbtn.green {background:linear-gradient(145deg,#2e7d32,#1b5e20);}
+.mbtn.gold  {background:linear-gradient(145deg,var(--gold-light),var(--gold));color:#0d2e17;}
+.mbtn.red   {background:linear-gradient(145deg,#e53935,#b71c1c);}
+.mbtn.gray  {background:linear-gradient(145deg,#757575,#555);}
+.mbtn.purple{background:linear-gradient(145deg,#9c27b0,#6a0080);}
+.quiz-input{
+  width:100%;padding:9px 14px;border:2px solid #ddd;border-radius:10px;
+  font-size:13px;margin-bottom:10px;font-family:'Nunito',sans-serif;
+  outline:none;transition:border-color .15s;
+}
+.quiz-input:focus{border-color:var(--gold);}
+#comfortDie::-webkit-inner-spin-button,#comfortDie::-webkit-outer-spin-button,
+#careerDie::-webkit-inner-spin-button,#careerDie::-webkit-outer-spin-button,
+#fComfortDie::-webkit-inner-spin-button,#fComfortDie::-webkit-outer-spin-button,
+#fCareerDie::-webkit-inner-spin-button,#fCareerDie::-webkit-outer-spin-button{-webkit-appearance:none;}
+</style>
+</head>
+<body>
+
+<!-- ── Tiled dollar-bill pattern background ── -->
+<div id="bill-pattern" style="
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22400%22%20height%3D%22280%22%3E%0A%20%20%3Crect%20width%3D%22400%22%20height%3D%22280%22%20fill%3D%22%23f5a623%22/%3E%0A%0A%20%20%3C%21--%20BILL%20macro%3A%20outer%20rect%20%2B%20inner%20rect%20%2B%20circle%20%2B%20%24%20--%3E%0A%0A%20%20%3C%21--%20Bill%20A%20%20pos%2880%2C60%29%20%20rot%28-15%29%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%2880%2C60%29%20rotate%28-15%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%22-55%22%20y%3D%22-34%22%20width%3D%22110%22%20height%3D%2268%22%20rx%3D%227%22%20fill%3D%22%236dcf96%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%223%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22-46%22%20y%3D%22-25%22%20width%3D%2292%22%20height%3D%2250%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2217%22%20fill%3D%22%234bb87a%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%220%22%20y%3D%226%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2216%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%231e6b3c%22%3E%24%3C/text%3E%0A%20%20%3C/g%3E%0A%0A%20%20%3C%21--%20Bill%20B%20%20pos%28270%2C50%29%20%20rot%28-10%29%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%28270%2C50%29%20rotate%28-10%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%22-55%22%20y%3D%22-34%22%20width%3D%22110%22%20height%3D%2268%22%20rx%3D%227%22%20fill%3D%22%236dcf96%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%223%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22-46%22%20y%3D%22-25%22%20width%3D%2292%22%20height%3D%2250%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2217%22%20fill%3D%22%234bb87a%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%220%22%20y%3D%226%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2216%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%231e6b3c%22%3E%24%3C/text%3E%0A%20%20%3C/g%3E%0A%0A%20%20%3C%21--%20Bill%20C%20%20pos%2860%2C180%29%20%20rot%28-20%29%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%2860%2C180%29%20rotate%28-20%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%22-55%22%20y%3D%22-34%22%20width%3D%22110%22%20height%3D%2268%22%20rx%3D%227%22%20fill%3D%22%236dcf96%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%223%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22-46%22%20y%3D%22-25%22%20width%3D%2292%22%20height%3D%2250%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2217%22%20fill%3D%22%234bb87a%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%220%22%20y%3D%226%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2216%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%231e6b3c%22%3E%24%3C/text%3E%0A%20%20%3C/g%3E%0A%0A%20%20%3C%21--%20Bill%20D%20%20pos%28245%2C185%29%20%20rot%28-8%29%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%28245%2C185%29%20rotate%28-8%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%22-55%22%20y%3D%22-34%22%20width%3D%22110%22%20height%3D%2268%22%20rx%3D%227%22%20fill%3D%22%236dcf96%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%223%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22-46%22%20y%3D%22-25%22%20width%3D%2292%22%20height%3D%2250%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2217%22%20fill%3D%22%234bb87a%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%220%22%20y%3D%226%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2216%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%231e6b3c%22%3E%24%3C/text%3E%0A%20%20%3C/g%3E%0A%0A%20%20%3C%21--%20Bill%20E%20%20pos%28375%2C130%29%20%20rot%28-14%29%20%20%E2%80%94%20bleeds%20right%20for%20seamless%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%28375%2C130%29%20rotate%28-14%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%22-55%22%20y%3D%22-34%22%20width%3D%22110%22%20height%3D%2268%22%20rx%3D%227%22%20fill%3D%22%236dcf96%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%223%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22-46%22%20y%3D%22-25%22%20width%3D%2292%22%20height%3D%2250%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2217%22%20fill%3D%22%234bb87a%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%220%22%20y%3D%226%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2216%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%231e6b3c%22%3E%24%3C/text%3E%0A%20%20%3C/g%3E%0A%0A%20%20%3C%21--%20Bill%20F%20%20pos%28165%2C265%29%20%20rot%28-12%29%20%20%E2%80%94%20bleeds%20bottom%20for%20seamless%20--%3E%0A%20%20%3Cg%20transform%3D%22translate%28165%2C265%29%20rotate%28-12%29%22%3E%0A%20%20%20%20%3Crect%20x%3D%22-55%22%20y%3D%22-34%22%20width%3D%22110%22%20height%3D%2268%22%20rx%3D%227%22%20fill%3D%22%236dcf96%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%223%22/%3E%0A%20%20%20%20%3Crect%20x%3D%22-46%22%20y%3D%22-25%22%20width%3D%2292%22%20height%3D%2250%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2217%22%20fill%3D%22%234bb87a%22%20stroke%3D%22%231e6b3c%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%220%22%20y%3D%226%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2216%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%231e6b3c%22%3E%24%3C/text%3E%0A%20%20%3C/g%3E%0A%0A%20%20%3C%21--%20standalone%20%24%20signs%20--%3E%0A%20%20%3Ctext%20transform%3D%22translate%28172%2C88%29%20rotate%28-12%29%22%20%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2236%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%231e6b3c%22%3E%24%3C/text%3E%0A%20%20%3Ctext%20transform%3D%22translate%28350%2C210%29%20rotate%288%29%22%20%20%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%231e6b3c%22%3E%24%3C/text%3E%0A%20%20%3Ctext%20transform%3D%22translate%28165%2C148%29%20rotate%28-6%29%22%20%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%231e6b3c%22%3E%24%3C/text%3E%0A%20%20%3Ctext%20transform%3D%22translate%28360%2C30%29%20rotate%285%29%22%20%20%20%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2228%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%231e6b3c%22%3E%24%3C/text%3E%0A%20%20%3Ctext%20transform%3D%22translate%2820%2C115%29%20rotate%28-10%29%22%20%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2232%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%20fill%3D%22%231e6b3c%22%3E%24%3C/text%3E%0A%3C/svg%3E');
+  background-size:400px 280px;
+  background-repeat:repeat;
+"></div>
+
+<!-- ── Dark vignette overlay ── -->
+<div id="vignette" style="
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 48%, transparent 15%, rgba(0,0,0,.42) 100%),
+    radial-gradient(ellipse at 0%   0%,   rgba(0,0,0,.25) 0%, transparent 50%),
+    radial-gradient(ellipse at 100% 100%, rgba(0,0,0,.25) 0%, transparent 50%),
+    radial-gradient(ellipse at 100% 0%,   rgba(0,0,0,.18) 0%, transparent 45%),
+    radial-gradient(ellipse at 0%   100%, rgba(0,0,0,.18) 0%, transparent 45%);
+"></div>
+
+<!-- ── Animated background money symbols ── -->
+<div class="bg-money" aria-hidden="true">
+  <span class="bg-sym" style="--sz:52px;left:5%;--dur:22s;--delay:0s;  --rot0:-10deg;--rot1:15deg;">$</span>
+  <span class="bg-sym" style="--sz:38px;left:15%;--dur:18s;--delay:3s; --rot0:5deg; --rot1:-12deg;">💵</span>
+  <span class="bg-sym" style="--sz:60px;left:25%;--dur:26s;--delay:1s; --rot0:-5deg;--rot1:20deg;">$</span>
+  <span class="bg-sym" style="--sz:42px;left:35%;--dur:20s;--delay:5s; --rot0:8deg; --rot1:-8deg;">🐷</span>
+  <span class="bg-sym" style="--sz:56px;left:45%;--dur:24s;--delay:2s; --rot0:-15deg;--rot1:10deg;">$</span>
+  <span class="bg-sym" style="--sz:44px;left:55%;--dur:19s;--delay:7s; --rot0:12deg;--rot1:-5deg;">💰</span>
+  <span class="bg-sym" style="--sz:66px;left:65%;--dur:28s;--delay:4s; --rot0:-8deg;--rot1:18deg;">$</span>
+  <span class="bg-sym" style="--sz:40px;left:75%;--dur:21s;--delay:6s; --rot0:3deg; --rot1:-15deg;">📚</span>
+  <span class="bg-sym" style="--sz:54px;left:85%;--dur:23s;--delay:1.5s;--rot0:-12deg;--rot1:8deg;">$</span>
+  <span class="bg-sym" style="--sz:36px;left:93%;--dur:17s;--delay:8s; --rot0:6deg; --rot1:-10deg;">🎓</span>
+  <span class="bg-sym" style="--sz:48px;left:10%;--dur:25s;--delay:9s; --rot0:-3deg;--rot1:12deg;">💵</span>
+  <span class="bg-sym" style="--sz:62px;left:50%;--dur:30s;--delay:10s;--rot0:10deg;--rot1:-20deg;">$</span>
+  <span class="bg-sym" style="--sz:34px;left:80%;--dur:16s;--delay:12s;--rot0:-7deg;--rot1:5deg;">💳</span>
+  <span class="bg-sym" style="--sz:50px;left:30%;--dur:27s;--delay:11s;--rot0:4deg; --rot1:-14deg;">🐷</span>
+  <span class="bg-sym" style="--sz:44px;left:70%;--dur:20s;--delay:13s;--rot0:-9deg;--rot1:11deg;">📖</span>
+</div>
+
+<div class="page-title">
+  <h1>💰 College Ca$hflow 💰</h1>
+  <div class="sub">A Monopoly-Themed Financial Literacy Game &bull; 3 Teams &bull; Highest Net Worth Wins!</div>
+</div>
+
+<!-- Board + floating decorations (positioned relative to wrapper) -->
+<div class="board-wrap">
+  <div class="board-frame">
+    <div class="board" id="board"></div>
+  </div>
+  <!-- decorations: top + sides of board (no bottom, no overlap) -->
+  <!-- TOP ROW — 9 emojis spread across -->
+  <span class="deco-float" style="top:-26px;left:4px;font-size:2rem;animation-duration:3.2s;">📚</span>
+  <span class="deco-float" style="top:-22px;left:70px;font-size:1.7rem;animation-duration:2.8s;animation-delay:.4s;">🎓</span>
+  <span class="deco-float" style="top:-24px;left:160px;font-size:1.9rem;animation-duration:3.6s;animation-delay:.9s;">💵</span>
+  <span class="deco-float" style="top:-24px;right:160px;font-size:1.8rem;animation-duration:2.9s;animation-delay:.7s;">🐷</span>
+  <span class="deco-float" style="top:-22px;right:70px;font-size:1.7rem;animation-duration:3.4s;animation-delay:.5s;">💳</span>
+  <span class="deco-float" style="top:-26px;right:4px;font-size:2rem;animation-duration:3s;animation-delay:.3s;">🎓</span>
+  <!-- LEFT SIDE — 6 emojis incl. near Car Breakdown (bottom-left) -->
+  <span class="deco-float" style="top:8%;left:-32px;font-size:1.8rem;animation-duration:3.4s;animation-delay:.1s;">💵</span>
+  <span class="deco-float" style="top:28%;left:-30px;font-size:1.7rem;animation-duration:3.1s;animation-delay:.6s;">🐷</span>
+  <span class="deco-float" style="top:48%;left:-32px;font-size:1.8rem;animation-duration:2.8s;animation-delay:1s;">📚</span>
+  <span class="deco-float" style="top:68%;left:-30px;font-size:1.7rem;animation-duration:3.2s;animation-delay:.3s;">💰</span>
+  <span class="deco-float" style="top:82%;left:-32px;font-size:1.7rem;animation-duration:2.9s;animation-delay:.7s;">🚙</span>
+  <span class="deco-float" style="top:92%;left:-30px;font-size:1.6rem;animation-duration:3.3s;animation-delay:1.1s;">💸</span>
+  <!-- RIGHT SIDE — 6 emojis incl. near Go To Jail (bottom-right) -->
+  <span class="deco-float" style="top:8%;right:-32px;font-size:1.7rem;animation-duration:2.9s;animation-delay:.4s;">🎓</span>
+  <span class="deco-float" style="top:28%;right:-30px;font-size:1.8rem;animation-duration:3.5s;animation-delay:.8s;">💰</span>
+  <span class="deco-float" style="top:48%;right:-32px;font-size:1.7rem;animation-duration:3s;animation-delay:.2s;">💳</span>
+  <span class="deco-float" style="top:68%;right:-30px;font-size:1.8rem;animation-duration:2.7s;animation-delay:.9s;">🎯</span>
+  <span class="deco-float" style="top:82%;right:-32px;font-size:1.7rem;animation-duration:3.1s;animation-delay:.5s;">🚔</span>
+  <span class="deco-float" style="top:92%;right:-30px;font-size:1.6rem;animation-duration:2.8s;animation-delay:1.2s;">⚖️</span>
+</div>
+
+
+<div class="bottom-wrap">
+  <!-- Emoji decorations along top edge of bottom section -->
+  <div class="panel-decos">
+    <span class="pdeco">📊</span>
+    <span class="pdeco">💵</span>
+    <span class="pdeco">🐷</span>
+    <span class="pdeco">💰</span>
+    <span class="pdeco">🎓</span>
+    <span class="pdeco">📚</span>
+    <span class="pdeco">💳</span>
+    <span class="pdeco">🏆</span>
+    <span class="pdeco">⚡</span>
+    <span class="pdeco">📋</span>
+    <span class="pdeco">💵</span>
+    <span class="pdeco">🐷</span>
+  </div>
+<div class="bottom-panel">
+
+  <!-- ── SCOREBOARD ── -->
+  <div class="panel-card">
+    <div class="panel-head">📊 Live Scoreboard</div>
+    <div class="panel-body">
+      <table class="sb-table" id="sbTable"></table>
+    </div>
+  </div>
+
+  <!-- ── GAME ACTIONS ── -->
+  <div class="panel-card">
+    <div class="panel-head">⚡ Game Actions</div>
+    <div class="panel-body action-panel-body">
+      <button class="action-btn action-gold" onclick="showFinalScore()">
+        <span class="action-icon">🏆</span>
+        <span class="action-label">Final Net Worth</span>
+        <span class="action-sub">Calculate end-game scores</span>
+      </button>
+      <button class="action-btn action-blue" onclick="showRules()">
+        <span class="action-icon">📋</span>
+        <span class="action-label">Rules</span>
+        <span class="action-sub">View full game rules</span>
+      </button>
+      <button class="action-btn action-red" onclick="confirmReset()">
+        <span class="action-icon">🔄</span>
+        <span class="action-label">Reset Game</span>
+        <span class="action-sub">Clear all progress &amp; restart</span>
+      </button>
+    </div>
+  </div>
+
+</div>
+</div><!-- /bottom-wrap -->
+
+<!-- Space Info Modal -->
+<div class="overlay" id="spaceOverlay">
+  <div class="modal">
+    <div class="mnum" id="mNum"></div>
+    <div class="mbadge" id="mBadge"></div>
+    <div class="mtitle" id="mTitle"></div>
+    <div class="mbody" id="mBody"></div>
+    <div class="mbtns" id="mBtns"><button class="mbtn gray" onclick="closeId('spaceOverlay')">Close</button></div>
+  </div>
+</div>
+
+<!-- Action Modal (choice/earn/pay) -->
+<div class="overlay" id="actionOverlay">
+  <div class="modal">
+    <div class="mbadge" id="aBadge"></div>
+    <div class="mtitle" id="aTitle"></div>
+    <div class="mbody" id="aBody"></div>
+    <div class="mbtns" id="aBtns"></div>
+  </div>
+</div>
+
+<!-- Event Modal -->
+<div class="overlay" id="eventOverlay">
+  <div class="modal" style="max-width:420px;">
+    <div class="mbadge" style="background:var(--event-bg);color:var(--event-text);display:inline-block;font-size:10px;font-weight:800;padding:3px 10px;border-radius:10px;margin-bottom:6px;">❓ Event Card</div>
+    <div class="mtitle" id="evTitle" style="color:#3a0060;font-family:'Fredoka One',cursive;font-size:1.25rem;margin-bottom:6px;"></div>
+    <div class="mbody" id="evBody" style="font-size:13px;line-height:1.6;margin-bottom:14px;white-space:pre-line;color:#222;"></div>
+    <div id="evExtra"></div>
+    <div class="mbtns" id="evBtns"></div>
+  </div>
+</div>
+
+<!-- Final Score Modal -->
+<div class="overlay" id="finalOverlay">
+  <div class="modal dark" style="max-width:520px;max-height:92vh;overflow-y:auto;">
+    <div class="mtitle">🏆 Final Net Worth Calculator</div>
+
+    <!-- STEP: per-team dice rolling -->
+    <div id="finalStepDice">
+      <div id="finalTeamHeader" style="text-align:center;margin-bottom:10px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+        <!-- Comfort -->
+        <div style="background:rgba(255,183,71,.1);border:1.5px solid #ffb347;border-radius:12px;padding:12px;text-align:center;">
+          <div style="font-size:1rem;font-weight:800;color:#ffb347;margin-bottom:4px;">😊 Comfort Die</div>
+          <div style="font-size:9.5px;color:rgba(255,255,255,.6);margin-bottom:10px;line-height:1.6;">
+            1–3 → $50 each<br>4 → $100 each<br>5 → $150 each<br>6 → $200 each
+          </div>
+          <input type="number" id="fComfortDie" min="1" max="6" placeholder="1–6"
+            style="width:68px;height:52px;font-size:26px;font-weight:800;text-align:center;
+                   border:3px solid #ffb347;border-radius:10px;background:#1a3a1a;color:#ffb347;
+                   font-family:'Fredoka One',cursive;outline:none;-moz-appearance:textfield;"
+            oninput="this.value=Math.min(6,Math.max(1,parseInt(this.value)||'')); fPreview();">
+          <div id="fComfortPreview" style="margin-top:7px;font-size:10.5px;color:#ffb347;font-weight:800;min-height:15px;"></div>
+        </div>
+        <!-- Career -->
+        <div style="background:rgba(199,125,255,.1);border:1.5px solid #c77dff;border-radius:12px;padding:12px;text-align:center;">
+          <div style="font-size:1rem;font-weight:800;color:#c77dff;margin-bottom:4px;">🎯 Career Die</div>
+          <div style="font-size:9.5px;color:rgba(255,255,255,.6);margin-bottom:10px;line-height:1.6;">
+            1–3 → $100 each<br>4–6 → $200 each<br>&nbsp;<br>&nbsp;
+          </div>
+          <input type="number" id="fCareerDie" min="1" max="6" placeholder="1–6"
+            style="width:68px;height:52px;font-size:26px;font-weight:800;text-align:center;
+                   border:3px solid #c77dff;border-radius:10px;background:#1a3a1a;color:#c77dff;
+                   font-family:'Fredoka One',cursive;outline:none;-moz-appearance:textfield;"
+            oninput="this.value=Math.min(6,Math.max(1,parseInt(this.value)||'')); fPreview();">
+          <div id="fCareerPreview" style="margin-top:7px;font-size:10.5px;color:#c77dff;font-weight:800;min-height:15px;"></div>
+        </div>
+      </div>
+      <div id="fDiceMsg" style="font-size:10px;color:#ff6b6b;text-align:center;min-height:14px;margin-bottom:8px;"></div>
+      <div class="mbtns" style="justify-content:center;">
+        <button class="mbtn gold" onclick="fNextTeam()" style="font-size:14px;padding:9px 24px;" id="fNextBtn">
+          Next Team →
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP: final results -->
+    <div id="finalStepResults" style="display:none;">
+      <div id="finalBody" style="font-size:12px;"></div>
+      <div class="mbtns" style="justify-content:center;gap:10px;margin-top:10px;">
+        <button class="mbtn gray" onclick="showFinalScore()">↺ Start Over</button>
+        <button class="mbtn gold" onclick="closeId('finalOverlay')">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Confirm Modal -->
+<div class="overlay" id="resetOverlay">
+  <div class="modal dark" style="max-width:380px;text-align:center;">
+    <div class="mtitle" style="color:#ff6b6b;">🔄 Reset Game?</div>
+    <div class="mbody" style="margin-bottom:18px;">This will clear all team progress and return everyone to the start with $1,500. This cannot be undone.</div>
+    <div class="mbtns" style="justify-content:center;gap:10px;">
+      <button class="mbtn gray" onclick="closeId('resetOverlay')">Cancel</button>
+      <button class="mbtn red"  onclick="doReset()">Yes, Reset Game</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rules Modal -->
+<div class="overlay" id="rulesOverlay">
+  <div class="modal dark" style="max-width:560px;max-height:88vh;overflow-y:auto;">
+    <div class="mtitle">📋 Rules & Scoring</div>
+    <div class="mbody" id="rulesBody"></div>
+    <div class="mbtns" style="margin-top:12px;"><button class="mbtn gray" onclick="closeId('rulesOverlay')">Close</button></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+// DATA
+// ═══════════════════════════════════
+const TEAMS=[
+  {name:"Team A",color:"#c0392b",pos:0,cash:1500,savings:0,debt:0,comfort:0,career:0,skipTurn:false},
+  {name:"Team B",color:"#1a6fa8",pos:0,cash:1500,savings:0,debt:0,comfort:0,career:0,skipTurn:false},
+  {name:"Team C",color:"#6c3483",pos:0,cash:1500,savings:0,debt:0,comfort:0,career:0,skipTurn:false},
+];
+let activeTeam=0, moving=false;
+
+// PATH: 28 spaces numbered 0-27 around the board perimeter
+// Grid positions: 10 cols × 6 rows
+// Top row (row0): col 0-9 → spaces 0-9
+// Right col (rows 1-4): col9 → spaces 10-13
+// Bottom-right corner (row5,col9): space 14 = JAIL/VISITING
+// Bottom row (row5, col 8-1): spaces 15-22
+// Bottom-left corner (row5,col0): space 23 = CAR BREAKDOWN
+// Left col (rows 4-1): col0 → spaces 24-27
+
+const SPACES=[
+  {id:0,  name:"GO",                 emoji:"🚦", type:"corner", cornerClass:"go",
+   desc:"Collect $200 pass or land!", action:"Collect $200 every time you pass or land here!"},
+  {id:1,  name:"Textbooks",          emoji:"📚", type:"pay",
+   desc:"Pay $100",                  action:"Buy required textbooks.\n\nPay $100."},
+  {id:2,  name:"Campus Job",         emoji:"☕", type:"choice",
+   desc:"+$200 or +1 Comfort",       action:"Option A: Work your campus job → Gain $200.\nOption B: Focus on studies → +1 Comfort Point."},
+  {id:3,  name:"Credit Card",        emoji:"💳", type:"choice",
+   desc:"+$100 or +$300 & +$400 Debt",action:"Option A: Use responsibly → Gain $100.\nOption B: Charge it! Gain $300 but add $400 Debt."},
+  {id:4,  name:"Unexp. Expense", emoji:"⚠️", type:"pay",
+   desc:"Roll die: pay $300 or $100", action:"Roll one die:\n• 1–3 → Pay $300\n• 4–6 → Pay $100\nHaving savings cuts the cost in half!"},
+  {id:5,  name:"Scholarship",        emoji:"🏅", type:"earn",
+   desc:"Correct answer: +$300",     action:"Answer a financial literacy question correctly → +$300!\nWrong answer → no penalty on scholarship."},
+  {id:6,  name:"Dining Out",         emoji:"🍕", type:"choice",
+   desc:"+$100 or -$200 & +1 Comfort",action:"Option A: Meal prep and save → Gain $100.\nOption B: Dine out → Pay $200 but earn +1 Comfort Point."},
+  {id:7,  name:"Internship",         emoji:"💼", type:"earn",
+   desc:"+$400 paid or +$100 & +2 Career",action:"Option A: Paid internship → Gain $400.\nOption B: Unpaid internship → Gain $100 + 2 Career Points."},
+  {id:8,  name:"Emergency Fund",     emoji:"🏦", type:"choice",
+   desc:"Move $300 to Savings or skip",action:"Option A: Transfer $300 from Cash to Savings (smart!).\nOption B: Do nothing."},
+  {id:9,  name:"Events",             emoji:"❓", type:"event",
+   desc:"Draw an Event Card",        action:"Draw an Event Card and follow its instructions."},
+  {id:10, name:"Student Loan",       emoji:"🏛️", type:"pay",
+   desc:"Pay $200 debt or +$100",    action:"Pay $200 toward your Debt.\nIf debt-free, gain $100 instead."},
+  {id:11, name:"Side Hustle",        emoji:"💻", type:"earn",
+   desc:"Gain $50–$300 (die roll)",  action:"Your side hustle pays off!\nGain $50–$300 based on die roll (roll × $50)."},
+  {id:12, name:"Final Exam Wk",    emoji:"📖", type:"choice",
+   desc:"-$100 & +1 Career or +1 Comfort",action:"Option A: Pay $100 → earn 1 Career Point.\nOption B: Save money → earn +1 Comfort Point."},
+  {id:13, name:"Events",             emoji:"❓", type:"event",
+   desc:"Draw an Event Card",        action:"Draw an Event Card and follow its instructions."},
+  {id:14, name:"Go To Jail",         emoji:"🚔", type:"corner", cornerClass:"jail",
+   desc:"Go directly to Jail!",      action:"Go directly to Jail! Miss your next turn."},
+  {id:15, name:"Broken Appliance",   emoji:"🔧", type:"pay",
+   desc:"Pay $100",                  action:"Something broke!\nPay $100 for repairs."},
+  {id:16, name:"Tax Refund",         emoji:"🧾", type:"earn",
+   desc:"+$200 & +1 Comfort",        action:"Surprise refund!\nGain $200 + 1 Comfort Point."},
+  {id:17, name:"Parking Ticket",     emoji:"🚗", type:"pay",
+   desc:"Pay $150",                  action:"You forgot to pay the meter.\nPay $150."},
+  {id:18, name:"New Phone Plan", emoji:"📱", type:"earn",
+   desc:"Gain $100",                 action:"You switched carriers and saved money.\nGain $100."},
+  {id:19, name:"Concert Tickets",    emoji:"🎟️", type:"choice",
+   desc:"-$200 & +1 Comfort or skip", action:"Option A: Buy tickets → Pay $200, earn +1 Comfort.\nOption B: Skip → save your cash."},
+  {id:20, name:"Financial Aid",      emoji:"💰", type:"earn",
+   desc:"Gain $300",                 action:"Your aid package increased!\nGain $300."},
+  {id:21, name:"Student Loan",       emoji:"🏛️", type:"pay",
+   desc:"Pay $200 debt or +$100",    action:"Pay $200 toward your Debt.\nIf debt-free, gain $100 instead."},
+  {id:22, name:"Events",             emoji:"❓", type:"event",
+   desc:"Draw an Event Card",        action:"Draw an Event Card and follow its instructions."},
+  {id:23, name:"Car Breakdown",      emoji:"🚙", type:"corner", cornerClass:"car",
+   desc:"Pay $300 savings or +$300 Debt",action:"Car broke down!\nPay $300 from Savings.\nIf Savings < $300, take on $300 Debt instead."},
+  {id:24, name:"Emergency Fund",     emoji:"🐷", type:"choice",
+   desc:"Move $300 to Savings & +1 Comfort",action:"Option A: Transfer $300 from Cash to Savings → +1 Comfort Point.\nOption B: Do nothing."},
+  {id:25, name:"Side Hustle",        emoji:"📣", type:"earn",
+   desc:"Gain $50–$300 & +1 Career", action:"Your hustle pays off!\nGain based on die roll (roll × $50) + 1 Career Point."},
+  {id:26, name:"Events",             emoji:"❓", type:"event",
+   desc:"Draw an Event Card",        action:"Draw an Event Card and follow its instructions."},
+  {id:27, name:"Campus Job",         emoji:"☕", type:"choice",
+   desc:"+$200 or +1 Comfort",       action:"Option A: Work your campus job → Gain $200.\nOption B: Focus on studies → +1 Comfort Point."},
+];
+
+const PATH_LEN=28; // spaces 0-27
+
+// Grid position [row, col] for each space id
+const GPOS={
+  0:[0,0],1:[0,1],2:[0,2],3:[0,3],4:[0,4],5:[0,5],6:[0,6],7:[0,7],8:[0,8],9:[0,9],
+  10:[1,9],11:[2,9],12:[3,9],13:[4,9],
+  14:[5,9],
+  15:[5,8],16:[5,7],17:[5,6],18:[5,5],19:[5,4],20:[5,3],21:[5,2],22:[5,1],
+  23:[5,0],
+  24:[4,0],25:[3,0],26:[2,0],27:[1,0],
+};
+
+const EVENT_CARDS=[
+  {id:1, title:"Birthday Money 🎂",
+   desc:"It's your birthday! Collect $150 and +1 Comfort Point.",
+   apply:t=>{t.cash+=150;t.comfort+=1;},result:"+$150, +1 Comfort Point"},
+  {id:2, title:"Phone Screen Cracked 📱",
+   desc:"Oops! Pay $200 for screen repair and gain +1 Comfort Point (retail therapy counts).",
+   apply:t=>{t.cash=Math.max(0,t.cash-200);t.comfort+=1;},result:"-$200, +1 Comfort Point"},
+  {id:3, title:"Professor Recommendation 🎓",
+   desc:"A professor recommends you for a paid project! Collect $250 and earn +1 Career Point.",
+   apply:t=>{t.cash+=250;t.career+=1;},result:"+$250, +1 Career Point"},
+  {id:4, title:"Streaming Subscription Trap 📺",
+   desc:"You forgot to cancel those subscriptions. Pay $100 and lose 1 Comfort Point.",
+   apply:t=>{t.cash=Math.max(0,t.cash-100);t.comfort=Math.max(0,t.comfort-1);},result:"-$100, -1 Comfort Point"},
+  {id:5, title:"Spring Break Trip 🌴",
+   desc:"Time for Spring Break! What will you do?",
+   choices:[
+     {label:"Go on the trip! (-$200, +2 Comfort)",apply:t=>{t.cash=Math.max(0,t.cash-200);t.comfort+=2;}},
+     {label:"Stay home (+$50 saved)",apply:t=>{t.cash+=50;}},
+   ]},
+  {id:6, title:"Side Hustle Failure 😬",
+   desc:"Your side hustle didn't pan out this week.\nRoll one die and lose $50 × that number.",
+   needsRoll:true,apply:(t,r)=>{t.cash=Math.max(0,t.cash-(50*r));}},
+  {id:7, title:"Credit Card Interest 💳",
+   desc:"If you have debt, add $100 Debt.\nIf debt-free, collect $50.",
+   apply:t=>{if(t.debt>0){t.debt+=100;}else{t.cash+=50;}}},
+  {id:8, title:"Scholarship Opportunity 🏅",
+   desc:"Answer a financial literacy question correctly for +$200!\nWrong answer costs -$200.",
+   isQuestion:true},
+  {id:9, title:"Pet Emergency 🐾",
+   desc:"Your pet needs emergency care.\nPay $100 and gain +2 Comfort Points.",
+   apply:t=>{t.cash=Math.max(0,t.cash-100);t.comfort+=2;},result:"-$100, +2 Comfort Points"},
+  {id:10,title:"Roommate Pays You Back 🤝",
+   desc:"Finally! Your roommate paid you back.\nCollect $100.",
+   apply:t=>{t.cash+=100;},result:"+$100"},
+  {id:11,title:"Unexpected Medical Bill 🏥",
+   desc:"You received an unexpected medical bill.\nPay $150.",
+   apply:t=>{t.cash=Math.max(0,t.cash-150);},result:"-$150"},
+  {id:12,title:"Financial Literacy Workshop 📊",
+   desc:"You attended a financial literacy workshop!\nChoose your reward:",
+   choices:[
+     {label:"Remove $200 Debt",apply:t=>{t.debt=Math.max(0,t.debt-200);}},
+     {label:"Collect $100 Cash",apply:t=>{t.cash+=100;}},
+   ]},
+];
+
+const QUIZ_QS=[
+  {q:"What does 'Net Worth' mean?",a:"assets minus liabilities"},
+  {q:"If you have $500 cash, $200 savings, and $300 debt — what is your net worth?",a:"400"},
+  {q:"What is a budget?",a:"a plan for spending and saving"},
+  {q:"What does APR stand for?",a:"annual percentage rate"},
+  {q:"True or False: Paying only the minimum on a credit card avoids all interest.",a:"false"},
+  {q:"What is an emergency fund used for?",a:"unexpected expenses"},
+  {q:"Should you spend more than you earn each month? (yes/no)",a:"no"},
+  {q:"What is compound interest? (one word that describes it)",a:"growing"},
+];
+
+// ═══════════════════════════════════
+// BOARD RENDER
+// ═══════════════════════════════════
+function buildBoard(){
+  const board=document.getElementById("board");
+  board.innerHTML="";
+  for(let r=0;r<6;r++){
+    for(let c=0;c<10;c++){
+      if(r>=1&&r<=4&&c>=1&&c<=8){
+        if(r===1&&c===1){
+          const center=document.createElement("div");
+          center.className="center";
+          center.style.cssText="grid-column:2/10;grid-row:2/6;";
+          center.innerHTML=buildCenter();
+          board.appendChild(center);
+        }
+        continue;
+      }
+      const sid=Object.keys(GPOS).find(k=>{const p=GPOS[k];return p[0]===r&&p[1]===c;});
+      if(sid===undefined){
+        const b=document.createElement("div");b.style.background="transparent";board.appendChild(b);continue;
+      }
+      const sp=SPACES.find(s=>s.id===Number(sid));
+      if(!sp){const b=document.createElement("div");b.style.background="transparent";board.appendChild(b);continue;}
+      const div=document.createElement("div");
+      const toks=TEAMS.filter(t=>t.pos===sp.id);
+      const tokHtml=toks.length?`<div class="stoks">${toks.map(t=>`<div class="sdot" style="background:${t.color}">${t.name[5]}</div>`).join("")}</div>`:"";
+
+      // CORNER spaces
+      if(sp.type==="corner"){
+        div.className=`space corner ${sp.cornerClass||""}`;
+        div.onclick=()=>openSpaceModal(sp);
+        // corner-specific layouts
+        if(sp.id===0){ // GO
+          div.innerHTML=`
+            <div class="sp-top" style="background:linear-gradient(90deg,#f9a825,#ffd54f);height:28px;">
+              <span class="sp-name" style="font-size:8.5px;letter-spacing:.3px;">COLLECT $200</span>
+            </div>
+            <div class="sp-body" style="background:#fff9c4;justify-content:center;gap:3px;">
+              <div style="font-family:'Fredoka One',cursive;font-size:26px;color:#e65100;line-height:1;text-shadow:1px 1px 0 rgba(0,0,0,.15);">GO</div>
+              <div style="display:flex;align-items:center;gap:4px;justify-content:center;">
+                <div style="font-size:16px;line-height:1;">🚦</div>
+                <div style="font-size:14px;font-weight:900;color:#e65100;line-height:1;">→</div>
+              </div>
+              <div style="font-size:7px;font-weight:800;color:#555;text-align:center;line-height:1.2;">Pass &amp; collect $200</div>
+            </div>
+            ${tokHtml.replace('class="stoks"','class="stoks corner-toks"')}`;
+        } else if(sp.id===14){ // Jail
+          div.innerHTML=`
+            <div class="sp-num">14</div>
+            <div class="sp-top" style="background:linear-gradient(90deg,#bf360c,#e64a19);height:28px;">
+              <span class="sp-name" style="font-size:8.5px;letter-spacing:.3px;">GO TO JAIL</span>
+            </div>
+            <div class="sp-body" style="background:#ffe0b2;justify-content:center;gap:2px;">
+              <div style="font-size:26px;line-height:1;">🚔</div>
+              <div style="font-family:'Fredoka One',cursive;font-size:9px;color:#bf360c;text-align:center;line-height:1.1;">Go directly<br>to Jail!</div>
+              <div style="font-size:6.5px;font-weight:700;color:#666;text-align:center;">Next turn skipped.</div>
+            </div>
+            ${tokHtml.replace('class="stoks"','class="stoks corner-toks"')}`;
+        } else if(sp.id===23){ // Car Breakdown
+          div.innerHTML=`
+            <div class="sp-num">23</div>
+            <div class="sp-top" style="background:linear-gradient(90deg,#880e4f,#c2185b);height:28px;">
+              <span class="sp-name" style="font-size:7.5px;letter-spacing:.2px;">CAR BREAKDOWN</span>
+            </div>
+            <div class="sp-body" style="background:#fce4ec;justify-content:center;gap:2px;">
+              <div style="font-size:24px;line-height:1;">🚙</div>
+              <div style="font-family:'Fredoka One',cursive;font-size:8px;color:#880e4f;text-align:center;line-height:1.2;">Car Breakdown!</div>
+              <div style="font-size:6.5px;font-weight:700;color:#555;text-align:center;line-height:1.2;">$300 savings or<br>+$300 Debt.</div>
+            </div>
+            ${tokHtml.replace('class="stoks"','class="stoks corner-toks"')}`;
+        }
+        board.appendChild(div);
+        continue;
+      }
+
+      // Regular spaces
+      div.className=`space ${sp.type}`;
+      div.onclick=()=>openSpaceModal(sp);
+      // top color bar color by type
+      const topColors={earn:"var(--earn-top)",pay:"var(--pay-top)",choice:"var(--choice-top)",event:"var(--event-top)"};
+      const bodyColors={earn:"#f1f8f2",pay:"#fff5f5",choice:"#fffdf0",event:"#f5f0ff"};
+      div.innerHTML=`
+        <div class="sp-num">${sp.id}</div>
+        <div class="sp-top" style="background:${topColors[sp.type]||"#888"};height:26px;">
+          <span class="sp-name">${sp.name}</span>
+        </div>
+        <div class="sp-body" style="background:${bodyColors[sp.type]||"#fff"}">
+          <div class="sp-emoji">${sp.emoji}</div>
+          <div class="sp-desc">${sp.desc||""}</div>
+        </div>
+        ${tokHtml}
+      `;
+      board.appendChild(div);
+    }
+  }
+  updateScoreboard();
+}
+
+function buildCenter(){
+  const t=TEAMS[activeTeam];
+  return `
+    <!-- ── corner finance decorations ── -->
+    <div style="position:absolute;top:6px;right:10px;font-size:28px;opacity:.14;pointer-events:none;transform:rotate(12deg);">💰</div>
+    <div style="position:absolute;top:6px;left:10px;font-size:22px;opacity:.13;pointer-events:none;transform:rotate(-10deg);">💵</div>
+    <div style="position:absolute;bottom:6px;right:10px;font-size:24px;opacity:.13;pointer-events:none;transform:rotate(8deg);">🐷</div>
+    <div style="position:absolute;bottom:6px;left:10px;font-size:20px;opacity:.12;pointer-events:none;transform:rotate(-8deg);">🎓</div>
+
+    <!-- ── NET WORTH FORMULA + side point guides ── -->
+    <div class="nw-outer">
+
+      <!-- LEFT: Comfort point values -->
+      <div class="pts-guide pts-comfort">
+        <div class="pts-title">😊 Comfort</div>
+        <div class="pts-subtitle">Die rolled at<br>end of game</div>
+        <div class="pts-row"><span class="pts-die">1–3</span><span class="pts-val">$50</span></div>
+        <div class="pts-row"><span class="pts-die">4</span><span class="pts-val">$100</span></div>
+        <div class="pts-row"><span class="pts-die">5</span><span class="pts-val">$150</span></div>
+        <div class="pts-row"><span class="pts-die">6</span><span class="pts-val">$200</span></div>
+      </div>
+
+      <!-- CENTRE: Net worth formula -->
+      <div class="nw-reminder">
+        <div class="nw-title">💡 Net Worth Formula</div>
+        <div class="nw-row">
+          <div class="nw-item"><div class="nw-icon">💵</div><div class="nw-label">CASH</div></div>
+          <div class="nw-op">+</div>
+          <div class="nw-item"><div class="nw-icon">🐷</div><div class="nw-label">SAVINGS</div></div>
+          <div class="nw-op">−</div>
+          <div class="nw-item"><div class="nw-icon">💳</div><div class="nw-label">DEBT</div></div>
+          <div class="nw-op">+</div>
+          <div class="nw-item"><div class="nw-icon">😊</div><div class="nw-label">COMFORT</div></div>
+          <div class="nw-op">+</div>
+          <div class="nw-item"><div class="nw-icon">🎯</div><div class="nw-label">CAREER</div></div>
+        </div>
+        <div class="nw-formula">= CASH + SAVINGS − DEBT + COMFORT + CAREER</div>
+      </div>
+
+      <!-- RIGHT: Career point values -->
+      <div class="pts-guide pts-career">
+        <div class="pts-title">🎯 Career</div>
+        <div class="pts-subtitle">Die rolled at<br>end of game</div>
+        <div class="pts-row"><span class="pts-die">1–3</span><span class="pts-val">$100</span></div>
+        <div class="pts-row"><span class="pts-die">4–6</span><span class="pts-val">$200</span></div>
+      </div>
+
+    </div>
+
+    <!-- ── TEAM SELECTOR ── -->
+    <div class="team-tabs">
+      ${TEAMS.map((tm,i)=>`<button class="tbtn${i===activeTeam?" active":""}" style="background:${tm.color}" onclick="setTeam(${i})">${tm.name}${tm.skipTurn?' 🔒':''}</button>`).join("")}
+    </div>
+
+    <!-- ── ACTIVE TEAM STATS ── -->
+    <div class="stats-grid">
+      <div class="sbox"><span class="slabel">💵 Cash:</span><span class="sval">$${t.cash}</span></div>
+      <div class="sbox"><span class="slabel">🏦 Savings:</span><span class="sval">$${t.savings}</span></div>
+      <div class="sbox"><span class="slabel">💳 Debt:</span><span class="sval red">$${t.debt}</span></div>
+      <div class="sbox"><span class="slabel">😊 Comfort:</span><span class="sval orange">${t.comfort}</span></div>
+      <div class="sbox"><span class="slabel">🎯 Career:</span><span class="sval purple">${t.career}</span></div>
+    </div>
+
+    <!-- ── DICE + LEGEND ── -->
+    <div class="dice-legend-row">
+
+      <!-- Legend strip ABOVE dice so it doesn't overlap the board edge -->
+      <div class="center-legend">
+        <div class="cleg-title">Space Types</div>
+        <div class="cleg"><div class="cldot" style="background:var(--earn-top)"></div>💰 Earn</div>
+        <div class="cleg"><div class="cldot" style="background:var(--pay-top)"></div>💸 Pay</div>
+        <div class="cleg"><div class="cldot" style="background:var(--choice-top)"></div>🤔 Choice</div>
+        <div class="cleg"><div class="cldot" style="background:var(--event-top)"></div>❓ Event</div>
+      </div>
+
+      <!-- Dice inputs -->
+      <div class="dice-section">
+        <div class="dice-label">🎲 Enter your dice rolls</div>
+        <div class="dice-row">
+          <div class="die-input-wrap">
+            <div class="die-label">Die 1</div>
+            <div class="die-card"><input type="number" class="die-input" id="die1" min="1" max="6" value="" placeholder="—" oninput="updateTotal()"></div>
+          </div>
+          <div class="die-input-wrap">
+            <div class="die-label">Die 2</div>
+            <div class="die-card"><input type="number" class="die-input" id="die2" min="1" max="6" value="" placeholder="—" oninput="updateTotal()"></div>
+          </div>
+          <div class="die-input-wrap">
+            <div class="die-label">Total</div>
+            <div class="total-display" id="totalDisplay">—</div>
+          </div>
+          <div class="die-input-wrap">
+            <div class="die-label" style="opacity:0;">Move</div>
+            <button class="move-btn" id="moveBtn" onclick="doMove()" ${moving?"disabled":""}>🎲 Move!</button>
+          </div>
+        </div>
+        <div class="tmsg" id="turnMsg">${t.skipTurn?'🔒 '+t.name+' is in Jail — turn will be skipped!':t.name+"'s turn — enter dice &amp; press Move!"}</div>
+      </div>
+
+    </div>
+  `;
+}
+
+function buildControlPanel(){/* stats+dice now live in the board center */}
+
+function setTeam(i){activeTeam=i;buildBoard();buildControlPanel();}
+
+function updateTotal(){
+  const v1=parseInt(document.getElementById("die1")?.value)||0;
+  const v2=parseInt(document.getElementById("die2")?.value)||0;
+  const el=document.getElementById("totalDisplay");
+  if(el) el.textContent=(v1&&v2)?String(v1+v2):"—";
+}
+
+function doMove(){
+  if(moving)return;
+  const v1=parseInt(document.getElementById("die1")?.value);
+  const v2=parseInt(document.getElementById("die2")?.value);
+  if(!v1||!v2||v1<1||v1>6||v2<1||v2>6){
+    alert("Please enter valid dice values (1–6) for both dice!");return;
+  }
+  const total=v1+v2;
+  moving=true;
+  const t=TEAMS[activeTeam];
+  const oldPos=t.pos;
+  let newPos=(oldPos+total)%PATH_LEN;
+  const passedGo=(oldPos+total)>=PATH_LEN;
+  if(passedGo){t.cash+=200;}
+  // GO (space 0) is pass-only — if landing exactly on it, move to space 1 instead
+  if(newPos===0){newPos=1;}
+  t.pos=newPos;
+  buildBoard();
+  buildControlPanel();
+  const sp=SPACES.find(s=>s.id===newPos);
+  const msg=`${t.name} moved ${total} spaces → Space ${newPos}: ${sp?.name||"?"}${passedGo?" 🎉 +$200 for passing GO!":""}`;
+  setMsg(msg);
+  triggerSpace(activeTeam,newPos);
+}
+
+function triggerSpace(ti,sid){
+  const t=TEAMS[ti];
+  const sp=SPACES.find(s=>s.id===sid);
+  if(!sp){finishTurn();return;}
+
+  if(sp.type==="event"){drawEventCard(ti);return;}
+
+  // sid===0 (GO) is unreachable — players always pass through and receive $200 in doMove()
+
+  if(sid===14){// Go To Jail — set skip flag and move to jail space
+    t.skipTurn=true;
+    buildBoard();
+    showAction("🚔 Go To Jail!","jail","You landed on Go To Jail!\nYour next turn will be automatically skipped.",[{label:"OK — Do Time!",color:"red",fn:()=>{closeId("actionOverlay");finishTurn();}}]);
+    return;}
+
+  if(sid===23){// car breakdown
+    if(t.savings>=300){t.savings-=300;buildBoard();
+      showAction("🚙 Car Breakdown","pay","Paid $300 from Savings for repairs.",[{label:"OK",color:"gray",fn:()=>{closeId("actionOverlay");finishTurn();}}]);
+    }else{t.debt+=300;buildBoard();
+      showAction("🚙 Car Breakdown","pay","Savings < $300!\n$300 added to Debt.",[{label:"OK",color:"gray",fn:()=>{closeId("actionOverlay");finishTurn();}}]);
+    }
+    return;}
+
+  // ── PAY ──
+  if(sp.type==="pay"){
+    if(sid===1){t.cash=Math.max(0,t.cash-100);buildBoard();
+      showAction("📚 Textbooks","pay","Paid $100 for textbooks.",[{label:"OK",color:"gray",fn:()=>{closeId("actionOverlay");finishTurn();}}]);
+      return;}
+    if(sid===4){// unexpected expense
+      showAction("⚠️ Unexpected Expense","pay",
+        "Roll ONE physical die and enter the result:",
+        [{label:"Roll: 1",color:"red",fn:()=>resolveExpense(ti,1)},{label:"Roll: 2",color:"red",fn:()=>resolveExpense(ti,2)},
+         {label:"Roll: 3",color:"red",fn:()=>resolveExpense(ti,3)},{label:"Roll: 4",color:"green",fn:()=>resolveExpense(ti,4)},
+         {label:"Roll: 5",color:"green",fn:()=>resolveExpense(ti,5)},{label:"Roll: 6",color:"green",fn:()=>resolveExpense(ti,6)}]);
+      return;}
+    if(sid===10||sid===21){
+      if(t.debt>0){t.debt=Math.max(0,t.debt-200);buildBoard();
+        showAction("🏛️ Student Loan","pay","Paid $200 toward debt.",[{label:"OK",color:"gray",fn:()=>{closeId("actionOverlay");finishTurn();}}]);
+      }else{t.cash+=100;buildBoard();
+        showAction("🏛️ Student Loan","earn","Debt-free bonus: +$100!",[{label:"Nice!",color:"green",fn:()=>{closeId("actionOverlay");finishTurn();}}]);}
+      return;}
+    if(sid===15){t.cash=Math.max(0,t.cash-100);buildBoard();
+      showAction("🔧 Broken Appliance","pay","Paid $100 for repairs.",[{label:"OK",color:"gray",fn:()=>{closeId("actionOverlay");finishTurn();}}]);
+      return;}
+    if(sid===17){t.cash=Math.max(0,t.cash-150);buildBoard();
+      showAction("🚗 Parking Ticket","pay","Paid $150.",[{label:"OK",color:"gray",fn:()=>{closeId("actionOverlay");finishTurn();}}]);
+      return;}
+  }
+
+  // ── EARN ──
+  if(sp.type==="earn"){
+    if(sid===5){openQuizModal(ti,300,0,"scholarship");return;}
+    if(sid===7){
+      showAction("💼 Internship","earn","Choose your option:",
+        [{label:"Paid: +$400",color:"green",fn:()=>{t.cash+=400;buildBoard();closeId("actionOverlay");finishTurn();}},
+         {label:"Unpaid: +$100 +2 Career",color:"purple",fn:()=>{t.cash+=100;t.career+=2;buildBoard();closeId("actionOverlay");finishTurn();}}]);
+      return;}
+    if(sid===11||sid===25){
+      showAction(sid===11?"💻 Side Hustle":"📣 Side Hustle","earn",
+        "Roll ONE physical die and enter the result:",
+        [1,2,3,4,5,6].map(r=>({label:`Roll: ${r} → +$${r*50}${sid===25?" +1 Career":""}`,color:"green",
+          fn:()=>{t.cash+=r*50;if(sid===25)t.career+=1;buildBoard();closeId("actionOverlay");finishTurn();}})));
+      return;}
+    if(sid===16){t.cash+=200;t.comfort+=1;buildBoard();
+      showAction("🧾 Tax Refund","earn","Gained $200 + 1 Comfort Point!",[{label:"Nice!",color:"green",fn:()=>{closeId("actionOverlay");finishTurn();}}]);
+      return;}
+    if(sid===18){t.cash+=100;buildBoard();
+      showAction("📱 New Phone Plan","earn","Gained $100!",[{label:"Nice!",color:"green",fn:()=>{closeId("actionOverlay");finishTurn();}}]);
+      return;}
+    if(sid===20){t.cash+=300;buildBoard();
+      showAction("💰 Financial Aid Increase","earn","Gained $300!",[{label:"Nice!",color:"green",fn:()=>{closeId("actionOverlay");finishTurn();}}]);
+      return;}
+  }
+
+  // ── CHOICE ──
+  if(sp.type==="choice"){
+    if(sid===2||sid===27){
+      showAction("☕ Campus Job","choice","Choose your action:",
+        [{label:"Work: +$200",color:"green",fn:()=>{t.cash+=200;buildBoard();closeId("actionOverlay");finishTurn();}},
+         {label:"Study: +1 Comfort",color:"gold",fn:()=>{t.comfort+=1;buildBoard();closeId("actionOverlay");finishTurn();}}]);
+      return;}
+    if(sid===3){
+      showAction("💳 Credit Card","choice","Choose your action:",
+        [{label:"Responsible: +$100",color:"green",fn:()=>{t.cash+=100;buildBoard();closeId("actionOverlay");finishTurn();}},
+         {label:"Charge it! +$300 but +$400 Debt",color:"red",fn:()=>{t.cash+=300;t.debt+=400;buildBoard();closeId("actionOverlay");finishTurn();}}]);
+      return;}
+    if(sid===6){
+      showAction("🍕 Dining Out","choice","Choose your action:",
+        [{label:"Meal prep: +$100",color:"green",fn:()=>{t.cash+=100;buildBoard();closeId("actionOverlay");finishTurn();}},
+         {label:"Dine out: -$200, +1 Comfort",color:"gold",fn:()=>{t.cash=Math.max(0,t.cash-200);t.comfort+=1;buildBoard();closeId("actionOverlay");finishTurn();}}]);
+      return;}
+    if(sid===8){
+      showAction("🏦 Emergency Fund","choice","Choose your action:",
+        [{label:"Transfer $300 to Savings",color:"green",fn:()=>{if(t.cash>=300){t.cash-=300;t.savings+=300;}buildBoard();closeId("actionOverlay");finishTurn();}},
+         {label:"Do nothing",color:"gray",fn:()=>{buildBoard();closeId("actionOverlay");finishTurn();}}]);
+      return;}
+    if(sid===12){
+      showAction("📖 Final Exam Week","choice","Choose your action:",
+        [{label:"Study hard: -$100, +1 Career",color:"purple",fn:()=>{t.cash=Math.max(0,t.cash-100);t.career+=1;buildBoard();closeId("actionOverlay");finishTurn();}},
+         {label:"Save money: +1 Comfort",color:"gold",fn:()=>{t.comfort+=1;buildBoard();closeId("actionOverlay");finishTurn();}}]);
+      return;}
+    if(sid===19){
+      showAction("🎟️ Concert Tickets","choice","Choose your action:",
+        [{label:"Buy tickets: -$200, +1 Comfort",color:"gold",fn:()=>{t.cash=Math.max(0,t.cash-200);t.comfort+=1;buildBoard();closeId("actionOverlay");finishTurn();}},
+         {label:"Skip (save cash)",color:"gray",fn:()=>{buildBoard();closeId("actionOverlay");finishTurn();}}]);
+      return;}
+    if(sid===24){
+      showAction("🐷 Emergency Fund","choice","Choose your action:",
+        [{label:"Transfer $300 to Savings +1 Comfort",color:"green",fn:()=>{if(t.cash>=300){t.cash-=300;t.savings+=300;}t.comfort+=1;buildBoard();closeId("actionOverlay");finishTurn();}},
+         {label:"Do nothing",color:"gray",fn:()=>{buildBoard();closeId("actionOverlay");finishTurn();}}]);
+      return;}
+  }
+
+  finishTurn();
+}
+
+function resolveExpense(ti,roll){
+  const t=TEAMS[ti];
+  let amt=roll<=3?300:100;
+  const hasSavings=t.savings>=amt;
+  if(hasSavings)amt=Math.floor(amt/2);
+  t.cash=Math.max(0,t.cash-amt);
+  buildBoard();
+  closeId("actionOverlay");
+  showAction("⚠️ Unexpected Expense","pay",
+    `Rolled ${roll} → ${roll<=3?"$300":"$100"}${hasSavings?" halved by savings":""} = Paid $${amt}.`,
+    [{label:"OK",color:"gray",fn:()=>{closeId("actionOverlay");finishTurn();}}]);
+}
+
+function finishTurn(){
+  moving=false;
+  activeTeam=(activeTeam+1)%3;
+  // If the next team is in jail, skip their turn
+  if(TEAMS[activeTeam].skipTurn){
+    TEAMS[activeTeam].skipTurn=false;
+    buildBoard();
+    buildControlPanel();
+    setMsg(`⏭️ ${TEAMS[activeTeam].name} is in Jail — turn skipped! Next team's turn.`);
+    // Give a brief moment to read the message, then advance again
+    setTimeout(()=>{ moving=false; activeTeam=(activeTeam+1)%3; buildBoard(); buildControlPanel(); },1800);
+    return;
+  }
+  buildBoard();
+  buildControlPanel();
+}
+
+function setMsg(txt){const el=document.getElementById("turnMsg");if(el)el.textContent=txt;}
+
+// ═══ EVENT CARDS ═══
+// ── EVENT CARD CALLBACK REGISTRY ──
+const _evCbs=[];
+
+function drawEventCard(ti){
+  const card=EVENT_CARDS[Math.floor(Math.random()*EVENT_CARDS.length)];
+  const t=TEAMS[ti];
+  _evCbs.length=0;
+
+  document.getElementById("evTitle").textContent=card.title;
+  document.getElementById("evExtra").innerHTML="";
+
+  if(card.choices){
+    document.getElementById("evBody").textContent=card.desc;
+    document.getElementById("evBtns").innerHTML=card.choices.map((ch,ci)=>{
+      _evCbs[ci]=()=>{ ch.apply(t); buildBoard(); closeId("eventOverlay"); if(moving)finishTurn(); };
+      return `<button class="mbtn ${ci===0?"gold":"gray"}" onclick="_evCbs[${ci}]()">${ch.label}</button>`;
+    }).join("");
+    buildBoard();
+    openId("eventOverlay");
+
+  } else if(card.isQuestion){
+    document.getElementById("evBody").textContent="A scholarship question has been posed to your team.\nAward the result based on their answer:";
+    document.getElementById("evExtra").innerHTML=
+      `<div style="background:rgba(255,215,0,.08);border:1.5px solid rgba(255,215,0,.35);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:rgba(255,255,255,.85);">
+        <strong style="color:#ffe066;">🏅 Scholarship Opportunity</strong><br>
+        ✅ Correct answer → <strong style="color:#52b788;">+$200</strong><br>
+        ❌ Incorrect answer → <strong style="color:#ff6b6b;">−$200</strong>
+       </div>`;
+    _evCbs[0]=()=>{ t.cash+=200; buildBoard(); closeId("eventOverlay"); if(moving)finishTurn(); };
+    _evCbs[1]=()=>{ t.cash=Math.max(0,t.cash-200); buildBoard(); closeId("eventOverlay"); if(moving)finishTurn(); };
+    document.getElementById("evBtns").innerHTML=
+      `<button class="mbtn green" onclick="_evCbs[0]()">✅ Correct (+$200)</button>
+       <button class="mbtn red"   onclick="_evCbs[1]()">❌ Incorrect (−$200)</button>`;
+    buildBoard();
+    openId("eventOverlay");
+
+  } else if(card.needsRoll){
+    document.getElementById("evBody").textContent=card.desc;
+    document.getElementById("evExtra").innerHTML=
+      "<p style='font-weight:800;margin-bottom:8px;'>Select your die roll (1-6):</p>";
+    document.getElementById("evBtns").innerHTML=[1,2,3,4,5,6].map(r=>{
+      _evCbs[r]=()=>{ card.apply(t,r); buildBoard(); closeId("eventOverlay"); if(moving)finishTurn(); };
+      return `<button class="mbtn red" onclick="_evCbs[${r}]()">${r} → lose $${r*50}</button>`;
+    }).join("");
+    buildBoard();
+    openId("eventOverlay");
+
+  } else {
+    card.apply(t);
+    document.getElementById("evBody").textContent=
+      card.desc+(card.result?"\n\nResult: "+card.result:"");
+    document.getElementById("evExtra").innerHTML="";
+    _evCbs[0]=()=>{ closeId("eventOverlay"); buildBoard(); if(moving)finishTurn(); };
+    document.getElementById("evBtns").innerHTML=
+      `<button class="mbtn green" onclick="_evCbs[0]()">OK - Got it!</button>`;
+    buildBoard();
+    openId("eventOverlay");
+  }
+}
+
+function openQuizModal(ti,reward,penalty,type){
+  const t=TEAMS[ti];
+  _evCbs.length=0;
+  document.getElementById("evTitle").textContent="🏅 Scholarship Opportunity";
+  document.getElementById("evBody").textContent=
+    "Pose the scholarship question to your team.\nAward the result based on their answer:";
+  document.getElementById("evExtra").innerHTML=
+    `<div style="background:rgba(255,215,0,.08);border:1.5px solid rgba(255,215,0,.35);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:rgba(255,255,255,.85);">
+      ✅ Correct answer → <strong style="color:#52b788;">+$${reward}</strong>`+
+    (penalty?`<br>❌ Incorrect answer → <strong style="color:#ff6b6b;">−$${penalty}</strong>`:`<br>❌ Incorrect answer → <strong style="color:rgba(255,255,255,.5);">no penalty</strong>`)+
+    `</div>`;
+  _evCbs[0]=()=>{ t.cash+=reward; buildBoard(); closeId("eventOverlay"); finishTurn(); };
+  _evCbs[1]=()=>{
+    if(penalty) t.cash=Math.max(0,t.cash-penalty);
+    buildBoard(); closeId("eventOverlay"); finishTurn();
+  };
+  document.getElementById("evBtns").innerHTML=
+    `<button class="mbtn green" onclick="_evCbs[0]()">✅ Correct (+$${reward})</button>
+     <button class="mbtn red"   onclick="_evCbs[1]()">`+
+    (penalty?`❌ Incorrect (−$${penalty})`:`❌ Incorrect (no penalty)`)+`</button>`;
+  openId("eventOverlay");
+}
+
+
+// ═══ ACTION MODAL ═══
+const _actionCbs=[];
+function showAction(title,type,body,btns){
+  const badgeMap={earn:"background:#b7e4c7;color:#1b4332",pay:"background:#ffc9c9;color:#6b0000",
+    choice:"background:#fff1cc;color:#6b3a00",
+    jail:"background:#ffe0b2;color:#5a2600"};
+  const labelMap={earn:"💰 Earn",pay:"💸 Pay",choice:"🤔 Choice",jail:"🔒 Jail"};
+  const b=document.getElementById("aBadge");
+  b.textContent=labelMap[type]||type;
+  b.style.cssText=(badgeMap[type]||"background:#eee;color:#333")+
+    ";display:inline-block;font-size:10px;font-weight:800;padding:3px 10px;border-radius:10px;margin-bottom:6px;";
+  document.getElementById("aTitle").textContent=title;
+  document.getElementById("aBody").textContent=body;
+  _actionCbs.length=0;
+  document.getElementById("aBtns").innerHTML=btns.length?
+    btns.map((btn,i)=>{_actionCbs[i]=btn.fn;return `<button class="mbtn ${btn.color}" onclick="_actionCbs[${i}]()">${btn.label}</button>`;}).join(""):
+    `<button class="mbtn gray" onclick="closeId('actionOverlay')">OK</button>`;
+  openId("actionOverlay");
+}
+
+// ═══ SPACE INFO MODAL ═══
+function openSpaceModal(sp){
+  const badgeMap={earn:"background:#b7e4c7;color:#1b4332",pay:"background:#ffc9c9;color:#6b0000",
+    choice:"background:#fff1cc;color:#6b3a00",event:"background:#e2d5f8;color:#3a0060",
+    corner:"background:#d4edda;color:#1a4731",jail:"background:#ffe0b2;color:#5a2600"};
+  const labelMap={earn:"💰 Earn Money",pay:"💸 Pay Money",choice:"🤔 Your Choice",
+    event:"❓ Event Card",corner:"🏁 Corner",jail:"🔒 Jail / Visiting"};
+  document.getElementById("mNum").textContent="Space "+sp.id;
+  const b=document.getElementById("mBadge");
+  b.textContent=labelMap[sp.type]||sp.type;
+  b.style.cssText=(badgeMap[sp.type]||"")+
+    ";display:inline-block;font-size:10px;font-weight:800;padding:3px 10px;border-radius:10px;margin-bottom:6px;";
+  document.getElementById("mTitle").textContent=sp.emoji+" "+sp.name;
+  document.getElementById("mBody").textContent=sp.action;
+  // For event spaces: show a Draw Card button so teams can trigger it manually if needed
+  const btnsEl=document.getElementById("mBtns");
+  if(sp.type==="event"){
+    const teamOnSpace=TEAMS[activeTeam].pos===sp.id;
+    btnsEl.innerHTML=`
+      <button class="mbtn gray" onclick="closeId('spaceOverlay')">Close</button>
+      <button class="mbtn purple" onclick="closeId('spaceOverlay');drawEventCard(activeTeam);">🃏 Draw Event Card</button>`;
+  } else {
+    btnsEl.innerHTML=`<button class="mbtn gray" onclick="closeId('spaceOverlay')">Close</button>`;
+  }
+  openId("spaceOverlay");
+}
+
+// ═══ SCOREBOARD ═══
+function updateScoreboard(){
+  const sorted=[...TEAMS].sort((a,b)=>(b.cash+b.savings-b.debt)-(a.cash+a.savings-a.debt));
+  const medals=["🥇","🥈","🥉"];
+  document.getElementById("sbTable").innerHTML=
+    `<tr><th>Rank</th><th>Team</th><th>Cash</th><th>Savings</th><th>Debt</th><th>😊</th><th>🎯</th><th>Net Worth*</th></tr>`+
+    sorted.map((tm,i)=>{
+      const nw=tm.cash+tm.savings-tm.debt;
+      return `<tr><td>${medals[i]||""}</td><td style="color:${tm.color};font-weight:800">${tm.name}</td>
+        <td>$${tm.cash}</td><td>$${tm.savings}</td>
+        <td style="color:#ff6b6b">$${tm.debt}</td>
+        <td style="color:#ffb347">${tm.comfort}</td>
+        <td style="color:#c77dff">${tm.career}</td>
+        <td style="font-weight:800;color:${nw>=0?"#52b788":"#ff6b6b"}">$${nw}</td></tr>`;
+    }).join("");
+}
+
+// per-team dice roll state
+let _fTeamIdx=0;
+const _fRolls=[]; // [{comfortDie,careerDie,comfortVal,careerVal}] one per team
+
+function showFinalScore(){
+  _fTeamIdx=0;
+  _fRolls.length=0;
+  document.getElementById("finalStepDice").style.display="";
+  document.getElementById("finalStepResults").style.display="none";
+  _fRenderTeamStep();
+  openId("finalOverlay");
+}
+
+function _fRenderTeamStep(){
+  const tm=TEAMS[_fTeamIdx];
+  const isLast=_fTeamIdx===TEAMS.length-1;
+  // header
+  document.getElementById("finalTeamHeader").innerHTML=
+    `<div style="background:rgba(0,0,0,.3);border:2px solid ${tm.color};border-radius:10px;padding:8px 16px;display:inline-block;">
+       <span style="font-family:'Fredoka One',cursive;font-size:1.1rem;color:${tm.color};">${tm.name}</span>
+       <span style="font-size:10px;color:rgba(255,255,255,.5);margin-left:8px;">Step ${_fTeamIdx+1} of ${TEAMS.length}</span>
+     </div>
+     <div style="font-size:10px;color:rgba(255,255,255,.6);margin-top:6px;">
+       😊 ${tm.comfort} Comfort pts &nbsp;·&nbsp; 🎯 ${tm.career} Career pts
+     </div>`;
+  // clear inputs
+  document.getElementById("fComfortDie").value="";
+  document.getElementById("fCareerDie").value="";
+  document.getElementById("fComfortPreview").textContent="";
+  document.getElementById("fCareerPreview").textContent="";
+  document.getElementById("fDiceMsg").textContent="";
+  // update button label
+  document.getElementById("fNextBtn").textContent=isLast?"🧮 Calculate Results →":"Next Team →";
+}
+
+function fPreview(){
+  const tm=TEAMS[_fTeamIdx];
+  const cv=parseInt(document.getElementById("fComfortDie")?.value);
+  const kv=parseInt(document.getElementById("fCareerDie")?.value);
+  const comfortVal=cv>=1&&cv<=6?(cv<=3?50:cv===4?100:cv===5?150:200):null;
+  const careerVal=kv>=1&&kv<=6?(kv<=3?100:200):null;
+  const cp=document.getElementById("fComfortPreview");
+  const kp=document.getElementById("fCareerPreview");
+  if(comfortVal!==null){
+    cp.textContent=`Each = $${comfortVal} → ${tm.comfort} pts = $${tm.comfort*comfortVal}`;
+  } else { cp.textContent=""; }
+  if(careerVal!==null){
+    kp.textContent=`Each = $${careerVal} → ${tm.career} pts = $${tm.career*careerVal}`;
+  } else { kp.textContent=""; }
+}
+
+function fNextTeam(){
+  const cr=parseInt(document.getElementById("fComfortDie")?.value);
+  const kr=parseInt(document.getElementById("fCareerDie")?.value);
+  const msg=document.getElementById("fDiceMsg");
+  if(!cr||cr<1||cr>6||!kr||kr<1||kr>6){
+    msg.textContent="⚠️ Enter valid dice rolls (1–6) for both dice before continuing.";
+    return;
+  }
+  msg.textContent="";
+  _fRolls[_fTeamIdx]={
+    comfortDie:cr, careerDie:kr,
+    comfortVal:cr<=3?50:cr===4?100:cr===5?150:200,
+    careerVal:kr<=3?100:200
+  };
+  if(_fTeamIdx<TEAMS.length-1){
+    _fTeamIdx++;
+    _fRenderTeamStep();
+  } else {
+    _fShowResults();
+  }
+}
+
+function _fShowResults(){
+  const medals=["🥇","🥈","🥉"];
+  // build per-team summary header
+  const rollSummary=`<div style="background:rgba(255,255,255,.07);border:1px solid rgba(201,168,76,.4);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:10.5px;">
+    <div style="font-weight:800;color:var(--gold-light);margin-bottom:6px;">🎲 Individual Point Conversion Rolls</div>
+    ${TEAMS.map((tm,i)=>`
+      <div style="display:flex;gap:10px;align-items:center;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06);">
+        <span style="color:${tm.color};font-weight:800;min-width:72px;">${tm.name}</span>
+        <span>😊 rolled <strong style="color:#ffb347;">${_fRolls[i].comfortDie}</strong> → $${_fRolls[i].comfortVal}/pt</span>
+        <span style="margin-left:8px;">🎯 rolled <strong style="color:#c77dff;">${_fRolls[i].careerDie}</strong> → $${_fRolls[i].careerVal}/pt</span>
+      </div>`).join("")}
+  </div>`;
+
+  const results=TEAMS.map((tm,i)=>{
+    const r=_fRolls[i];
+    const cc=tm.comfort*r.comfortVal, kc=tm.career*r.careerVal;
+    return{tm,r,cc,kc,total:tm.cash+tm.savings-tm.debt+cc+kc};
+  }).sort((a,b)=>b.total-a.total);
+
+  const rows=results.map((res,i)=>{
+    const isWinner=i===0;
+    return `<div style="background:${isWinner?"rgba(201,168,76,.15)":"rgba(255,255,255,.04)"};border:1.5px solid ${isWinner?"var(--gold)":"rgba(255,255,255,.1)"};border-radius:10px;padding:10px 14px;margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <span style="font-family:'Fredoka One',cursive;font-size:1rem;color:${res.tm.color};">${medals[i]||""} ${res.tm.name}</span>
+        <span style="font-family:'Fredoka One',cursive;font-size:1.1rem;color:${isWinner?"var(--gold-light)":"#52b788"};">$${res.total.toLocaleString()}</span>
+      </div>
+      <div style="font-size:10px;color:rgba(255,255,255,.65);line-height:1.9;">
+        💵 $${res.tm.cash} + 🏦 $${res.tm.savings} − <span style="color:#ff6b6b;">💳 $${res.tm.debt}</span>
+        + <span style="color:#ffb347;">😊 ${res.tm.comfort}×$${res.r.comfortVal}=$${res.cc}</span>
+        + <span style="color:#c77dff;">🎯 ${res.tm.career}×$${res.r.careerVal}=$${res.kc}</span>
+        = <strong style="color:${res.total>=0?"#52b788":"#ff6b6b"};">$${res.total.toLocaleString()}</strong>
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("finalBody").innerHTML=rollSummary+rows;
+  document.getElementById("finalStepDice").style.display="none";
+  document.getElementById("finalStepResults").style.display="";
+}
+
+// legacy stubs (no longer called but kept to avoid reference errors)
+function updateDiePreviews(){}
+function calcFinalScore(){}
+
+function confirmReset(){
+  openId("resetOverlay");
+}
+
+function doReset(){
+  TEAMS.forEach(t=>{
+    t.cash=1500; t.savings=0; t.debt=0;
+    t.comfort=0; t.career=0; t.pos=0; t.skipTurn=false;
+  });
+  activeTeam=0;
+  moving=false;
+  closeId("resetOverlay");
+  closeId("finalOverlay");
+  buildBoard();
+  buildControlPanel();
+  setMsg("Game reset! Team A's turn — enter dice roll and press Move!");
+}
+
+function showRules(){
+  document.getElementById("rulesBody").innerHTML=`
+<div style="font-family:'Nunito',sans-serif;font-size:12px;line-height:1.7;color:rgba(255,255,255,.85);">
+
+<div style="font-family:'Fredoka One',cursive;font-size:1rem;color:var(--gold-light);letter-spacing:1px;margin-bottom:2px;">🎯 OBJECTIVE</div>
+<div style="margin-bottom:10px;">Finish with the highest Net Worth. The team with the most at the end of the game wins.</div>
+
+<div style="font-family:'Fredoka One',cursive;font-size:1rem;color:var(--gold-light);letter-spacing:1px;margin-bottom:2px;">💰 NET WORTH FORMULA</div>
+<div style="background:rgba(255,255,255,.06);border:1px solid rgba(201,168,76,.3);border-radius:8px;padding:7px 12px;margin-bottom:10px;font-size:11px;">
+  Cash + Savings − Debt + (Comfort Pts × value) + (Career Pts × value)
+</div>
+
+<div style="font-family:'Fredoka One',cursive;font-size:1rem;color:var(--gold-light);letter-spacing:1px;margin-bottom:2px;">🎲 POINT VALUES — Rolled individually at end of game</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
+  <div style="background:rgba(255,183,71,.08);border:1px solid rgba(255,183,71,.3);border-radius:8px;padding:7px 10px;font-size:11px;">
+    <strong style="color:#ffb347;">😊 Comfort Points</strong><br>
+    Die 1–3 → $50 each<br>
+    Die 4 &nbsp;&nbsp;&nbsp;→ $100 each<br>
+    Die 5 &nbsp;&nbsp;&nbsp;→ $150 each<br>
+    Die 6 &nbsp;&nbsp;&nbsp;→ $200 each
+  </div>
+  <div style="background:rgba(199,125,255,.08);border:1px solid rgba(199,125,255,.3);border-radius:8px;padding:7px 10px;font-size:11px;">
+    <strong style="color:#c77dff;">🎯 Career Points</strong><br>
+    Die 1–3 → $100 each<br>
+    Die 4–6 → $200 each
+  </div>
+</div>
+
+<div style="font-family:'Fredoka One',cursive;font-size:1rem;color:var(--gold-light);letter-spacing:1px;margin-bottom:2px;">👥 SETUP</div>
+<div style="margin-bottom:10px;">
+  • 3 teams &nbsp;|&nbsp; Each starts with <strong style="color:var(--gold-light);">$1,500 Cash, $0 Savings, $0 Debt</strong><br>
+  • All tokens begin on Space 0 (GO)
+</div>
+
+<div style="font-family:'Fredoka One',cursive;font-size:1rem;color:var(--gold-light);letter-spacing:1px;margin-bottom:2px;">🎮 GAMEPLAY</div>
+<div style="margin-bottom:10px;">
+  • Roll two physical dice → enter both numbers on the board → press <strong style="color:var(--gold-light);">🎲 Move!</strong><br>
+  • A pop-up appears with the space action — follow it to resolve the effect<br>
+  • Finances update <strong style="color:var(--gold-light);">automatically</strong> — no manual entry needed<br>
+  • The turn then passes automatically to the next team
+</div>
+
+<div style="font-family:'Fredoka One',cursive;font-size:1rem;color:var(--gold-light);letter-spacing:1px;margin-bottom:2px;">🚦 SPECIAL SPACES</div>
+<div style="margin-bottom:10px;">
+  • <strong style="color:var(--gold-light);">GO (Space 0)</strong> — Pass-only. You cannot land on GO. Every time you cross it, collect <strong style="color:var(--gold-light);">+$200</strong>.<br>
+  • <strong style="color:var(--gold-light);">Go To Jail (Space 14)</strong> — Your next turn is automatically skipped. A 🔒 appears on your team tab.<br>
+  • <strong style="color:var(--gold-light);">Car Breakdown (Space 23)</strong> — Pay $300 from savings. If savings &lt; $300, add $300 to debt instead.<br>
+  • <strong style="color:var(--gold-light);">Scholarship (Space 5)</strong> — Teacher poses a question verbally. Press ✅ Correct (+$300) or ❌ Incorrect (no penalty).<br>
+  • <strong style="color:var(--gold-light);">Event Cards (Spaces 9, 13, 22, 26)</strong> — Draw a random event card and follow its instructions.<br>
+  • <strong style="color:var(--gold-light);">Unexpected Expense (Space 4)</strong> — Roll one die: 1–3 pay $300, 4–6 pay $100. Having savings ≥ the amount halves the cost.
+</div>
+
+<div style="font-family:'Fredoka One',cursive;font-size:1rem;color:var(--gold-light);letter-spacing:1px;margin-bottom:2px;">❓ EVENT CARDS (12 cards)</div>
+<div style="font-size:11px;columns:2;column-gap:12px;margin-bottom:4px;">
+  <div>1. Birthday Money: +$150, +1 Comfort</div>
+  <div>2. Phone Screen Cracked: −$200, +1 Comfort</div>
+  <div>3. Professor Recommendation: +$250, +1 Career</div>
+  <div>4. Streaming Trap: −$100, −1 Comfort</div>
+  <div>5. Spring Break: −$200 +2 Comfort OR stay +$50</div>
+  <div>6. Side Hustle Failure: Roll die, lose $50 × result</div>
+  <div>7. Credit Card Interest: +$100 Debt if in debt, else +$50 Cash</div>
+  <div>8. Scholarship Opportunity: Correct +$200 / Wrong −$200</div>
+  <div>9. Pet Emergency: −$100, +2 Comfort</div>
+  <div>10. Roommate Pays Back: +$100</div>
+  <div>11. Unexpected Medical Bill: −$150</div>
+  <div>12. Financial Literacy Workshop: −$200 Debt OR +$100</div>
+</div>
+
+</div>`;
+  openId("rulesOverlay");
+}
+
+function openId(id){document.getElementById(id).classList.add("show");}
+function closeId(id){document.getElementById(id).classList.remove("show");}
+
+buildBoard();
+buildControlPanel();
+</script>
+</body>
+</html>
